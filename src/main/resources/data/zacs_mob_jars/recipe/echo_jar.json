@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:crafting_transmute",
+	"category": "equipment",
+	"input": "zacs_mob_jars:amethyst_jar",
+	"material": "minecraft:echo_shard",
+	"result": {
+		"id": "zacs_mob_jars:echo_jar"
+	}
+}

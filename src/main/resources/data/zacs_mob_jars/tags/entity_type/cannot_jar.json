@@ -1,0 +1,10 @@
+{
+	"values": [
+		"minecraft:wither",
+		"minecraft:ender_dragon",
+		"minecraft:warden",
+		"minecraft:elder_guardian",
+		"#c:bosses",
+		"#c:capturing_not_supported"
+	]
+}

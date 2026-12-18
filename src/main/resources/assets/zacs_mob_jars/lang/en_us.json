@@ -1,0 +1,18 @@
+{
+	"item.zacs_mob_jars.amethyst_jar": "Amethyst Jar",
+	"item.zacs_mob_jars.echo_jar": "Echo Jar",
+	"item.zacs_mob_jars.filled": "%1$s in an %2$s",
+	"tooltip.zacs_mob_jars.catch": "Right-click a mob to catch it",
+	"tooltip.zacs_mob_jars.release": "Right-click a block to let it out",
+	"tooltip.zacs_mob_jars.single_use": "Shatters when the mob gets out",
+	"tooltip.zacs_mob_jars.reusable": "Can be used again and again",
+	"message.zacs_mob_jars.too_powerful": "%s is too powerful for a jar",
+	"message.zacs_mob_jars.not_this": "%s can't go in a jar",
+	"message.zacs_mob_jars.not_yours": "%s belongs to someone else",
+	"message.zacs_mob_jars.has_chest": "%s won't fit with that chest on",
+	"message.zacs_mob_jars.busy": "%s is busy with a player",
+	"message.zacs_mob_jars.too_much": "%s is carrying too much to fit in a jar",
+	"message.zacs_mob_jars.no_room": "There's no room for %s here",
+	"message.zacs_mob_jars.peaceful": "%s would vanish in Peaceful difficulty",
+	"message.zacs_mob_jars.unknown": "%s can't come out right now"
+}

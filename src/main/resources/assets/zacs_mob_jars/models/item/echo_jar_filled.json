@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "zacs_mob_jars:item/echo_jar_filled"
+	}
+}

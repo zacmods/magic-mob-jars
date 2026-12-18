@@ -1,0 +1,74 @@
+package com.zacmods.mobjars.test;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.Cow;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import com.zacmods.mobjars.MobJarItem;
+
+/** Plays the real game: catches a cow with an actual right-click, lets it out again, and takes screenshots. */
+public class MobJarsClientGameTests implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder()
+				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL)).create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("time set noon");
+			BlockPos spot = context.computeOnClient(client -> BlockPos.containing(client.player.position()).south(2));
+			world.getServer().runOnServer(_ -> {
+				ServerLevel level = world.getConnection().getServerLevel();
+				Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+				cow.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90.0F, 0.0F);
+				cow.setNoAi(true);
+				level.addFreshEntity(cow);
+			});
+			world.getServer().runCommand("item replace entity @a weapon.mainhand with zacs_mob_jars:echo_jar");
+			world.getServer().runCommand("item replace entity @a hotbar.1 with zacs_mob_jars:amethyst_jar 3");
+			world.getConnection().waitForClientboundEntityUpdates(EntityTypes.COW);
+			context.getInput().lookAt(spot);
+			context.waitTicks(20);
+			context.takeScreenshot("mobjars_1_before");
+
+			KeyMapping use = context.computeOnClient(client -> client.options.keyUse);
+			// Held for longer than a click, to prove the cow doesn't jump straight back out.
+			context.getInput().holdKey(use);
+			context.waitTicks(10);
+			context.getInput().releaseKey(use);
+			context.waitTicks(10);
+			expectFilled(context, true);
+			context.takeScreenshot("mobjars_2_caught");
+
+			context.setScreen(() -> new InventoryScreen(context.computeOnClient(client -> client.player)));
+			context.waitTicks(5);
+			context.takeScreenshot("mobjars_3_inventory");
+			context.setScreen(() -> null);
+			context.waitTicks(20);
+
+			context.getInput().lookAt(spot.below());
+			context.waitTicks(5);
+			context.getInput().holdKey(use);
+			context.waitTicks(3);
+			context.getInput().releaseKey(use);
+			context.waitTicks(10);
+			expectFilled(context, false);
+			context.takeScreenshot("mobjars_4_released");
+		}
+	}
+
+	private static void expectFilled(ClientGameTestContext context, boolean expected) {
+		boolean filled = context.computeOnClient(client -> MobJarItem.isFilled(client.player.getMainHandItem()));
+
+		if (filled != expected) {
+			throw new AssertionError(expected ? "Right-clicking the cow didn't put it in the jar" : "Right-clicking the ground didn't let the cow out");
+		}
+	}
+}

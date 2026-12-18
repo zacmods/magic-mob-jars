@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "zacs_mob_jars",
+	"version": "${version}",
+	"name": "Zac's Mob Jars",
+	"description": "Catch a mob in a jar, carry it in your inventory and let it out somewhere else. Amethyst Jars work once. Add an echo shard and the jar lasts forever.",
+	"authors": [
+		"ZacMods"
+	],
+	"license": "MIT",
+	"icon": "assets/zacs_mob_jars/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zacmods.mobjars.MobJars"
+		],
+		"client": [
+			"com.zacmods.mobjars.client.MobJarsClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
