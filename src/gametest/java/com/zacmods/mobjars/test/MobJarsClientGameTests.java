@@ -50,6 +50,13 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 			context.setScreen(() -> new InventoryScreen(context.computeOnClient(client -> client.player)));
 			context.waitTicks(5);
 			context.takeScreenshot("mobjars_3_inventory");
+
+			// A few seconds of the creature in the jar, to see it blink and look around.
+			for (int i = 0; i < 12; i++) {
+				context.waitTicks(16);
+				context.takeScreenshot("mobjars_eyes_" + (char) ('a' + i));
+			}
+
 			context.setScreen(() -> null);
 			context.waitTicks(20);
 
