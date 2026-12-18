@@ -163,7 +163,10 @@ public class MobJarsGameTests {
 		clickMob(owner, dog);
 		check(helper, MobJarItem.isFilled(held(owner)), "the owner should be able to jar the dog");
 		clickFloor(helper, owner, FAR_FLOOR);
-		check(helper, found(helper, EntityTypes.WOLF).getFirst().isOwnedBy(owner), "the dog should still know its owner");
+		Wolf released = found(helper, EntityTypes.WOLF).getFirst();
+		check(helper, released.isTame() && released.getOwnerReference() != null && released.getOwnerReference().getUUID().equals(owner.getUUID()),
+				"the dog should still know its owner");
+		checkRefused(helper, player(helper, MobJars.AMETHYST_JAR, 1), released, "someone else's dog, after a trip in a jar");
 		helper.succeed();
 	}
 
