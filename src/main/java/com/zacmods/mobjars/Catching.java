@@ -30,8 +30,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Putting a mob in a jar. */
 public final class Catching {
-	/** Short pause after each use, so holding the button down doesn't let the mob straight back out. */
-	static final int COOLDOWN_TICKS = 15;
+	/** Short pause after each use (20 ticks = 1 second), so a slightly long click doesn't let the mob straight back out. */
+	static final int COOLDOWN_TICKS = 8;
 
 	/** Far more than any normal mob needs. Stops overstuffed mobs from making an item too big to send to players. */
 	private static final int MAX_DATA_BYTES = 256 * 1024;

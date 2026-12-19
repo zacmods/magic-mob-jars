@@ -39,9 +39,9 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 			context.takeScreenshot("mobjars_1_before");
 
 			KeyMapping use = context.computeOnClient(client -> client.options.keyUse);
-			// Held for longer than a click, to prove the cow doesn't jump straight back out.
+			// Held long enough for the game to repeat the click, to prove the cow doesn't jump straight back out.
 			context.getInput().holdKey(use);
-			context.waitTicks(10);
+			context.waitTicks(6);
 			context.getInput().releaseKey(use);
 			context.waitTicks(10);
 			expectFilled(context, true);
