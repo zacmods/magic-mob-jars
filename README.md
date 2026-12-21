@@ -1,4 +1,4 @@
-# Zac's Mob Jars
+# Magic Mob Jars
 
 By **ZacMods**. A Fabric mod for **Minecraft 26.4** that lets you put a mob in a jar, carry it in your inventory, and let it out somewhere else.
 

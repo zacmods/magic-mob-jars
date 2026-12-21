@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "zacs_mob_jars",
 	"version": "${version}",
-	"name": "Zac's Mob Jars",
+	"name": "Magic Mob Jars",
 	"description": "Catch a mob in a jar, carry it in your inventory and let it out somewhere else. Amethyst Jars work once. Add an echo shard and the jar lasts forever.",
 	"authors": [
 		"ZacMods"

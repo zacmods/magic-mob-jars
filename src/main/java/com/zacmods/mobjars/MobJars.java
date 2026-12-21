@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 /**
- * Zac's Mob Jars: catch a mob in a jar, carry it in your inventory, let it out somewhere else.
+ * Magic Mob Jars: catch a mob in a jar, carry it in your inventory, let it out somewhere else.
  *
  * <ul>
  *   <li>Amethyst Jar (glass bottle + amethyst shards): works once, then shatters.</li>
