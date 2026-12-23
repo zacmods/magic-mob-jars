@@ -1,7 +1,7 @@
 # Builds the NeoForge version (the neoforge/ folder) and tests it on every Minecraft version from 26.1 to 26.4.1:
 #   1. builds the jar that would be published for that version's drop,
 #   2. installs a real NeoForge server for that exact version, adds that jar, starts it, and checks that the
-#      mod and its data (recipes, tags) loaded,
+#      mod and its data (recipes, tags) loaded without errors,
 #   3. starts a real client (on a virtual display) with the mod, built for that exact version.
 # Fails if a build doesn't compile, or if the game crashes or reports a problem with this mod's data or assets.
 #
@@ -110,8 +110,15 @@ jobs:
             sleep 2
           done
           if grep -qE 'Done \([0-9.]+s\)' server.log; then
+            # NeoForge puts every mod's data in one "mod_data" pack, so to see that this mod's data loaded, spawn
+            # a warden and ask whether it's in the mod's cannot_jar tag. "Test passed" means the tag loaded.
             echo "datapack list" >&3
-            sleep 5
+            echo "forceload add 0 0" >&3
+            sleep 2
+            echo "summon minecraft:warden 0 200 0 {NoAI:1b,NoGravity:1b,Silent:1b}" >&3
+            sleep 2
+            echo "execute if entity @e[type=#${MOD_ID}:cannot_jar]" >&3
+            sleep 3
             echo "stop" >&3
             for i in $(seq 1 60); do grep -q 'BOOT-TEST EXIT' server.log && break; sleep 1; done
           fi
@@ -120,13 +127,13 @@ jobs:
           sleep 2
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by' server.log | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -80 || true
-          echo "---- data packs ----"
-          grep -E 'data pack' server.log || true
+          echo "---- data packs and the tag check ----"
+          grep -E 'data pack|Test (passed|failed)|Summoned|Unknown|Incorrect argument' server.log || true
           echo "---- checks ----"
           grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
           if grep -qE 'Minecraft Crash Report|ModLoadingException|Mod loading has failed|LoadingFailedException' server.log; then echo "Crash or mod loading error"; exit 1; fi
           if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
-          grep -E 'data pack' server.log | grep -qF "$MOD_ID" || { echo "The mod's data pack (recipes, tags) isn't in the enabled list"; exit 1; }
+          grep -q 'Test passed' server.log || { echo "The mod's cannot_jar tag didn't load, so its data (recipes, tags) is probably missing"; exit 1; }
           echo "A real NeoForge $NEOFORGE server for Minecraft $MC started cleanly with the published jar"
 
       - name: Boot a client to the title screen
@@ -187,7 +194,7 @@ jobs:
             echo "---- build ----"
             grep -E "error:|warning: \[|What went wrong|FAILURE" -A4 build.log | head -400 || true
             echo "---- server ----"
-            grep -E '/(ERROR|WARN)\]|Exception|Caused by|at net\.|at com\.zacmods|zacs_mob_jars|data pack' ../server/server.log 2>/dev/null | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -200 || true
+            grep -E '/(ERROR|WARN)\]|Exception|Caused by|at net\.|at com\.zacmods|zacs_mob_jars|data pack|Test (passed|failed)|Summoned|Unknown' ../server/server.log 2>/dev/null | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -200 || true
             echo "---- client ----"
             grep -E '/(ERROR|WARN)\]|Exception|Caused by|at net\.|at com\.zacmods|zacs_mob_jars' client.log 2>/dev/null | head -200 || true
           } > out/report.txt
