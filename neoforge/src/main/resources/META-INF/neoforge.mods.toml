@@ -1,0 +1,25 @@
+# NeoForge's description of the mod. build.gradle fills in the version and ranges for each Minecraft drop.
+license="MIT"
+
+[[mods]]
+modId="zacs_mob_jars"
+version="${version}"
+displayName="Magic Mob Jars"
+displayURL="https://github.com/zacmods/magic-mob-jars"
+logoFile="assets/zacs_mob_jars/icon.png"
+authors="ZacMods"
+description='''Catch a mob in a jar, carry it in your inventory and let it out somewhere else. Amethyst Jars work once. Add an echo shard and the jar lasts forever.'''
+
+[[dependencies.zacs_mob_jars]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neoforge_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.zacs_mob_jars]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_range}"
+    ordering="NONE"
+    side="BOTH"

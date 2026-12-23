@@ -1,0 +1,165 @@
+// The NeoForge version of Magic Mob Jars. It builds one jar per Minecraft drop (26.1, 26.2, 26.3, 26.4).
+//
+// Nearly all the code and every texture, recipe and translation come from the Fabric version in the folder
+// above (../src/main), so every version behaves the same. Only these are NeoForge's own:
+//   src/main/java/.../MobJars.java                   registers the jars and listens for right-clicks on mobs
+//   src/main/java/.../client/MobJarsClient.java      adds the tooltip lines
+//   src/main/resources/META-INF/neoforge.mods.toml   NeoForge's description of the mod
+// ../src/before26_3 (shared with Forge) replaces files whose Minecraft format changed in 26.3.
+//
+// Build the jar for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
+// Start a game to try it:                    ./gradlew runClient -Pmc=26.2
+
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+// Every Minecraft version this can be built for, and the newest NeoForge build for it.
+def targets = [
+    '26.1'  : [neoforge: '26.1.0.19-beta', drop: '26.1'],
+    '26.1.1': [neoforge: '26.1.1.15-beta', drop: '26.1'],
+    '26.1.2': [neoforge: '26.1.2.130',     drop: '26.1'],
+    '26.2'  : [neoforge: '26.2.0.95',      drop: '26.2'],
+    '26.3'  : [neoforge: '26.3.0.119',     drop: '26.3'],
+    '26.4'  : [neoforge: '26.4.0.34-beta', drop: '26.4'],
+    '26.4.1': [neoforge: '26.4.1.5-beta',  drop: '26.4'],
+]
+
+// What each drop's jar says it works with: every Minecraft version in the drop, on any NeoForge for it.
+// release is the Minecraft version the published jar for the drop is built against. before26_3 swaps in
+// ../src/before26_3 for code and data that changed in Minecraft 26.3.
+def drops = [
+    '26.1': [minecraft: '[26.1,26.2)', neoforge: '[26.1,)', release: '26.1.2', before26_3: true],
+    '26.2': [minecraft: '[26.2,26.3)', neoforge: '[26.2,)', release: '26.2',   before26_3: true],
+    '26.3': [minecraft: '[26.3,26.4)', neoforge: '[26.3,)', release: '26.3',   before26_3: false],
+    '26.4': [minecraft: '[26.4,26.5)', neoforge: '[26.4,)', release: '26.4',   before26_3: false],
+]
+
+def mc = providers.gradleProperty('mc').get()
+def target = targets[mc]
+if (target == null) {
+    throw new GradleException("Can't build for Minecraft ${mc}. Pick one of: ${targets.keySet().join(', ')}")
+}
+def drop = drops[target.drop]
+
+version = "${mod_version}+${target.drop}"
+base.archivesName = 'magic-mob-jars-neoforge'
+
+// Mojang ships Java 25 to players from 26.1 on, so the mod targets Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// The shared code, copied from ../src/main/java without the Fabric entry point (NeoForge has its own MobJars).
+// Edit the originals in ../src/main/java, not the copies in build/sharedJava.
+def before26_3 = drop.before26_3
+def copySharedJava = tasks.register('copySharedJava', Sync) {
+    from('../src/main/java') {
+        exclude 'com/zacmods/mobjars/MobJars.java'
+
+        if (before26_3) {
+            exclude 'com/zacmods/mobjars/Dropping.java'
+        }
+    }
+    into layout.buildDirectory.dir('sharedJava')
+}
+
+// Textures, models, recipes, tags and translations, copied from ../src/main/resources the same way.
+// Before 26.3 the recipe advancements are written differently, so ../src/before26_3/resources has its own.
+def copySharedResources = tasks.register('copySharedResources', Sync) {
+    from('../src/main/resources') {
+        exclude 'fabric.mod.json'
+
+        if (before26_3) {
+            exclude 'data/zacs_mob_jars/advancement/recipes/**'
+        }
+    }
+    into layout.buildDirectory.dir('sharedResources')
+}
+
+sourceSets.main {
+    java.srcDir(copySharedJava)
+    resources.srcDir(copySharedResources)
+
+    if (before26_3) {
+        java.srcDir('../src/before26_3/java')
+        resources.srcDir('../src/before26_3/resources')
+    }
+}
+
+neoForge {
+    version = target.neoforge
+
+    runs {
+        configureEach {
+            gameDirectory = project.file('run')
+        }
+
+        client {
+            client()
+
+            // The workflow's virtual display only has a software (CPU) Vulkan device, which Minecraft 26.4 skips
+            // unless this is set. Only the workflow turns it on (with -PallowCpuVulkan).
+            if (providers.gradleProperty('allowCpuVulkan').isPresent()) {
+                systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        'zacs_mob_jars' {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+def templateValues = [
+    version: project.version.toString(),
+    minecraft_range: drop.minecraft,
+    neoforge_range: drop.neoforge,
+]
+
+processResources {
+    inputs.properties(templateValues)
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(templateValues)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    def projectName = base.archivesName.get()
+    inputs.property 'projectName', projectName
+
+    from('../LICENSE') {
+        rename { "${it}_${projectName}" }
+    }
+}
+
+// Used by the NeoForge workflow: the NeoForge build to install on the test server, and which Minecraft version
+// the published jar for this version's drop is built against.
+def neoforgeVersion = target.neoforge
+def releaseVersion = drop.release
+tasks.register('printTarget') {
+    doLast {
+        println "neoforge=${neoforgeVersion}"
+        println "release=${releaseVersion}"
+    }
+}
+
+// Used by the NeoForge workflow to look up Minecraft and NeoForge signatures (javap) when something doesn't compile.
+def probeClasspath = sourceSets.main.compileClasspath
+tasks.register('printClasspath') {
+    doLast {
+        println probeClasspath.asPath
+    }
+}
