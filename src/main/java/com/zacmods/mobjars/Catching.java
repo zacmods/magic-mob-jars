@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -178,7 +177,7 @@ public final class Catching {
 
 		// Checked first because adding to a full inventory in creative mode silently deletes the item.
 		if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(filled)) {
-			player.drop(filled, false, Prediction.SERVER_ONLY);
+			Dropping.atFeet(player, filled);
 		}
 	}
 }
