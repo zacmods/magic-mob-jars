@@ -6,7 +6,7 @@ modId="zacs_mob_jars"
 version="${version}"
 displayName="Magic Mob Jars"
 displayURL="https://github.com/zacmods/magic-mob-jars"
-logoFile="assets/zacs_mob_jars/icon.png"
+iconFile="assets/zacs_mob_jars/icon.png"
 authors="ZacMods"
 description='''Catch a mob in a jar, carry it in your inventory and let it out somewhere else. Amethyst Jars work once. Add an echo shard and the jar lasts forever.'''
 
