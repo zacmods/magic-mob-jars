@@ -99,7 +99,13 @@ minecraft {
             systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
         }
 
-        register('client')
+        register('client') {
+            // The workflow's virtual display only has a software (CPU) Vulkan device, which Minecraft 26.4 skips
+            // unless this is set. Only the workflow turns it on (with -PallowCpuVulkan).
+            if (providers.gradleProperty('allowCpuVulkan').isPresent()) {
+                systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+            }
+        }
 
         register('server') {
             args '--nogui'

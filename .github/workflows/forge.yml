@@ -104,7 +104,7 @@ jobs:
           printf 'earlyWindowControl = false\n' > run/config/fml.toml
           Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
           sleep 2
-          (timeout -k 30 900 ./gradlew runClient -Pmc="$MC" --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
+          (timeout -k 30 900 ./gradlew runClient -Pmc="$MC" -PallowCpuVulkan --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
           for i in $(seq 1 400); do
             grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
             sleep 2
