@@ -1,0 +1,15 @@
+commit 79caea063d8b5928e4d0478fec71661d903662cd on main: build success
+---- game tests ----
+> Task :deleteGameTestRunDir UP-TO-DATE
+> Task :acceptGameTestEula
+> Task :processGametestResources
+> Task :compileGametestJava
+> Task :gametestClasses
+> Task :runGameTest
+	- fabric-gametest-api-v1 4.0.53+24b2efa972
+	- zacs_mob_jars_test 1.0.0
+[23:16:15] [main/INFO] (FabricGameTestRunner) Starting test server
+[23:16:17] [Server thread/INFO] (Minecraft) Started game test server
+[23:16:19] [Server thread/INFO] (Minecraft) ========= 13 GAME TESTS COMPLETE IN 1.653 s ======================
+[23:16:19] [Server thread/INFO] (Minecraft) All 13 required tests passed :)
+[23:16:21] [Server thread/INFO] (Minecraft) Game test server shutting down

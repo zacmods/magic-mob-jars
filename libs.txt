@@ -1,0 +1,5 @@
+total 64
+drwxr-xr-x  2 runner runner  4096 Dec 23 23:16 .
+drwxr-xr-x 11 runner runner  4096 Dec 23 23:16 ..
+-rw-r--r--  1 runner runner 21270 Dec 23 23:15 magic-mob-jars-1.0.0+26.4-sources.jar
+-rw-r--r--  1 runner runner 32672 Dec 23 23:16 magic-mob-jars-1.0.0+26.4.jar
