@@ -5,6 +5,7 @@
 //   src/main/java/.../MobJars.java          registers the jars and listens for right-clicks on mobs
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
+//   src/main/resources/pack.mcmeta          the data pack format for each drop
 //   src/before26_3/java                     replaces a file whose Minecraft code changed in 26.3
 //
 // Build for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
@@ -30,12 +31,14 @@ def targets = [
 ]
 
 // What each drop's jar says it works with: every Minecraft version in the drop, on any Forge from that drop's
-// first one. before26_3 swaps in src/before26_3/java for code that changed in Minecraft 26.3.
+// first one. pack is the drop's data pack format (from the Minecraft wiki's "Pack format" page); Forge won't
+// load the mod's recipes, tags and textures without it. before26_3 swaps in src/before26_3/java for code that
+// changed in Minecraft 26.3.
 def drops = [
-    '26.1': [minecraft: '[26.1,26.2)', forge: '[62,)', before26_3: true],
-    '26.2': [minecraft: '[26.2,26.3)', forge: '[65,)', before26_3: true],
-    '26.3': [minecraft: '[26.3,26.4)', forge: '[66,)', before26_3: false],
-    '26.4': [minecraft: '[26.4,27.1)', forge: '[67,)', before26_3: false],
+    '26.1': [minecraft: '[26.1,26.2)', forge: '[62,)', pack: 101, before26_3: true],
+    '26.2': [minecraft: '[26.2,26.3)', forge: '[65,)', pack: 107, before26_3: true],
+    '26.3': [minecraft: '[26.3,26.4)', forge: '[66,)', pack: 121, before26_3: false],
+    '26.4': [minecraft: '[26.4,27.1)', forge: '[67,)', pack: 129, before26_3: false],
 ]
 
 def mc = providers.gradleProperty('mc').get()
@@ -104,17 +107,18 @@ dependencies {
     annotationProcessor "net.minecraftforge:eventbus-validator:${target.eventbus}"
 }
 
-def tomlValues = [
+def templateValues = [
     version: project.version.toString(),
     minecraft_range: drop.minecraft,
     forge_range: drop.forge,
+    pack_format: drop.pack.toString(),
 ]
 
 processResources {
-    inputs.properties(tomlValues)
+    inputs.properties(templateValues)
 
-    filesMatching('META-INF/mods.toml') {
-        expand(tomlValues)
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand(templateValues)
     }
 }
 
