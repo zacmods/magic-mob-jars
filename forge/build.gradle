@@ -6,7 +6,7 @@
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
 //   src/main/resources/pack.mcmeta          the data pack format for each drop
-//   src/before26_3/java                     replaces a file whose Minecraft code changed in 26.3
+//   src/before26_3                          replaces files whose Minecraft format changed in 26.3
 //
 // Build for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:            ./gradlew runClient -Pmc=26.2
@@ -68,16 +68,28 @@ def copySharedJava = tasks.register('copySharedJava', Sync) {
     into layout.buildDirectory.dir('sharedJava')
 }
 
+// Textures, models, recipes, tags and translations, copied from ../src/main/resources the same way.
+// Before 26.3 the recipe advancements are written differently, so src/before26_3/resources has its own.
+def copySharedResources = tasks.register('copySharedResources', Sync) {
+    from('../src/main/resources') {
+        exclude 'fabric.mod.json'
+
+        if (before26_3) {
+            exclude 'data/zacs_mob_jars/advancement/recipes/**'
+        }
+    }
+    into layout.buildDirectory.dir('sharedResources')
+}
+
 sourceSets.main {
     java.srcDir(copySharedJava)
 
+    resources.srcDir(copySharedResources)
+
     if (before26_3) {
         java.srcDir('src/before26_3/java')
+        resources.srcDir('src/before26_3/resources')
     }
-
-    // Textures, models, recipes, tags and translations, shared with the Fabric version.
-    resources.srcDir('../src/main/resources')
-    resources.exclude('fabric.mod.json')
 }
 
 minecraft {
