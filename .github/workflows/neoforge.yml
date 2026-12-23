@@ -58,7 +58,11 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew -q --no-configuration-cache printTarget -Pmc="$MC" | tee target.txt
+          for attempt in 1 2 3; do
+            ./gradlew -q --no-configuration-cache printTarget -Pmc="$MC" 2>&1 | tee target.txt && break
+            echo "Reading the version table failed (attempt $attempt); waiting 90 seconds before retrying..."
+            sleep 90
+          done
           NEOFORGE="$(grep '^neoforge=' target.txt | cut -d= -f2)"
           RELEASE="$(grep '^release=' target.txt | cut -d= -f2)"
           [ -n "$NEOFORGE" ] && [ -n "$RELEASE" ] || { echo "Couldn't read the version table in build.gradle"; exit 1; }
