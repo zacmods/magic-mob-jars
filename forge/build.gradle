@@ -6,7 +6,7 @@
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
 //   src/main/resources/pack.mcmeta          the data pack format for each drop
-//   src/before26_3                          replaces files whose Minecraft format changed in 26.3
+//   ../src/before26_3 (shared with NeoForge) replaces files whose Minecraft format changed in 26.3
 //
 // Build for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:            ./gradlew runClient -Pmc=26.2
@@ -32,7 +32,7 @@ def targets = [
 
 // What each drop's jar says it works with: every Minecraft version in the drop, on any Forge from that drop's
 // first one. pack is the drop's data pack format (from the Minecraft wiki's "Pack format" page); Forge won't
-// load the mod's recipes, tags and textures without it. before26_3 swaps in src/before26_3/java for code that
+// load the mod's recipes, tags and textures without it. before26_3 swaps in ../src/before26_3/java for code that
 // changed in Minecraft 26.3.
 def drops = [
     '26.1': [minecraft: '[26.1,26.2)', forge: '[62,)', pack: 101, before26_3: true],
@@ -69,7 +69,7 @@ def copySharedJava = tasks.register('copySharedJava', Sync) {
 }
 
 // Textures, models, recipes, tags and translations, copied from ../src/main/resources the same way.
-// Before 26.3 the recipe advancements are written differently, so src/before26_3/resources has its own.
+// Before 26.3 the recipe advancements are written differently, so ../src/before26_3/resources has its own.
 def copySharedResources = tasks.register('copySharedResources', Sync) {
     from('../src/main/resources') {
         exclude 'fabric.mod.json'
@@ -87,8 +87,8 @@ sourceSets.main {
     resources.srcDir(copySharedResources)
 
     if (before26_3) {
-        java.srcDir('src/before26_3/java')
-        resources.srcDir('src/before26_3/resources')
+        java.srcDir('../src/before26_3/java')
+        resources.srcDir('../src/before26_3/resources')
     }
 }
 

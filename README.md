@@ -28,7 +28,7 @@ A mob also stays in its jar if there's no room for it, or if it's a monster and 
 - Monsters you let out don't despawn.
 - A villager gives up its old bed and workstation when caught, and finds new ones where you let it out.
 - If a full jar is destroyed, for example in lava, the mob is lost with it.
-- The server and every player need the mod and Fabric API (or, on Forge, the Forge jar for their Minecraft version).
+- The server and every player need the mod and Fabric API (or, on Forge or NeoForge, that loader's jar for their Minecraft version).
 
 ## Forge
 
@@ -55,8 +55,37 @@ Use `-Pmc=26.1.2`, `26.2` or `26.3` for the other drops. `./gradlew runClient -P
 The `forge` workflow builds every version from 26.1 to 26.4.1 on each push, starts a server and a client with each one,
 and attaches the four jars to the run.
 
-When you change the mod, edit the files in `src/main/`: both versions pick them up. `forge/build.gradle` lists the Forge
+When you change the mod, edit the files in `src/main/`: every version picks them up. `forge/build.gradle` lists the Forge
 build used for each Minecraft version, if you want to move to a newer one.
+
+## NeoForge
+
+There's also a NeoForge version for **Minecraft 26.1 to 26.4**, in the `neoforge/` folder. Like the Forge one, it uses
+the same code, textures, recipes and text as the Fabric version. Only the part that hooks into the game is NeoForge's own.
+
+Each Minecraft drop needs its own jar:
+
+| Jar | Minecraft | NeoForge |
+|---|---|---|
+| `magic-mob-jars-neoforge-1.0.0+26.1.jar` | 26.1, 26.1.1, 26.1.2 | any 26.1 build |
+| `magic-mob-jars-neoforge-1.0.0+26.2.jar` | 26.2 | any 26.2 build |
+| `magic-mob-jars-neoforge-1.0.0+26.3.jar` | 26.3 | any 26.3 build |
+| `magic-mob-jars-neoforge-1.0.0+26.4.jar` | 26.4, 26.4.1 | any 26.4 build |
+
+To build one yourself (Java 25), run this in the `neoforge/` folder. The jar lands in `neoforge/build/libs/`.
+
+```
+./gradlew build -Pmc=26.4
+```
+
+Use `-Pmc=26.1.2`, `26.2` or `26.3` for the other drops. `./gradlew runClient -Pmc=26.4` starts a game with the mod in it.
+
+The `neoforge` workflow runs on each push. For every version from 26.1 to 26.4.1 it installs a real NeoForge server,
+starts it with the jar players would download, and starts a client with the mod. It attaches the four jars to the run.
+`neoforge/build.gradle` lists the NeoForge build used for each Minecraft version.
+
+Files that changed format in Minecraft 26.3 have older copies in `src/before26_3/`, which the Forge and NeoForge
+versions use for 26.1 and 26.2.
 
 ## Changing things
 
