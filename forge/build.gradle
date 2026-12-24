@@ -6,7 +6,7 @@
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
 //   src/main/resources/pack.mcmeta          the data pack format for each drop
-//   ../src/before26_3 (shared with NeoForge) replaces files whose Minecraft format changed in 26.3
+//   ../src/before26_3 (shared with Fabric and NeoForge) replaces files whose Minecraft format changed in 26.3
 //
 // Build for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:            ./gradlew runClient -Pmc=26.2

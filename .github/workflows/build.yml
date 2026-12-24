@@ -1,6 +1,14 @@
-# Builds the mod on every push (or manually from the Actions tab).
-# The finished jar is attached to the run as the "magic-mob-jars-jar" artifact.
-# A short report (compile errors, if any) is also pushed to the "ci/build" branch.
+# Builds the Fabric version and tests it on every Minecraft version from 26.1 to 26.4.1 (or manually from the
+# Actions tab). For each version it:
+#   1. builds the mod for that exact version and runs the server game tests (src/gametest) in a real server,
+#   2. builds the jar that would be published for that version's drop, starts a real Fabric server with it and
+#      that version's Fabric API, and checks that the mod and its data (recipes, tags) loaded without errors,
+#   3. runs the client game test, which catches and lets out a cow with real clicks and takes screenshots.
+#
+# The four jars to publish (one per drop: 26.1, 26.2, 26.3, 26.4) are attached to the run as the
+# magic-mob-jars-fabric-<drop> artifacts. The other versions are run only to check that those jars really do
+# cover every version in their drop. A short report and the screenshots for each version are pushed to the
+# ci/build-<version> branch.
 
 name: build
 on: [push, workflow_dispatch]
@@ -8,9 +16,25 @@ on: [push, workflow_dispatch]
 permissions:
   contents: write
 
+env:
+  MOD_ID: zacs_mob_jars
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '26.1',   publish: false }
+          - { mc: '26.1.1', publish: false }
+          - { mc: '26.1.2', publish: true }
+          - { mc: '26.2',   publish: true }
+          - { mc: '26.3',   publish: true }
+          - { mc: '26.4',   publish: true }
+          - { mc: '26.4.1', publish: false }
+    env:
+      MC: ${{ matrix.mc }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -23,24 +47,132 @@ jobs:
           distribution: 'microsoft'
       - name: setup gradle (with dependency cache)
         uses: gradle/actions/setup-gradle@v6
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
-      # Retries if a download server is busy instead of failing outright. A code error stops right away.
-      - name: build
+      - name: install a virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+
+      # Builds for this exact version and runs the server game tests. Retries if a download server is busy
+      # instead of failing outright. A code error or a failed game test stops right away.
+      - name: build and run the server game tests
         id: build
         continue-on-error: true
         run: |
+          chmod +x ./gradlew
           set -o pipefail
+          # Maven Central sometimes turns a runner away for a few minutes ("Too Many Requests"), so wait longer here.
+          for attempt in 1 2 3 4 5; do
+            ./gradlew -q --no-configuration-cache printTarget -Pmc="$MC" 2>&1 | tee target.txt && break
+            echo "Reading the version table failed (attempt $attempt); waiting 2 minutes before retrying..."
+            sleep 120
+          done
+          for key in fabric_api loader drop release; do
+            value="$(grep "^$key=" target.txt | cut -d= -f2)"
+            [ -n "$value" ] || { echo "Couldn't read $key from the version table in build.gradle"; exit 1; }
+            echo "$(echo "$key" | tr a-z A-Z)=$value" >> "$GITHUB_ENV"
+          done
           for attempt in 1 2 3; do
-            if ./gradlew build --console=plain 2>&1 | tee build.log; then exit 0; fi
-            if grep -q "Compilation failed" build.log; then
-              echo "Code error - not retrying. Look for the 'error:' lines above."
+            if ./gradlew build -Pmc="$MC" --console=plain 2>&1 | tee build.log; then exit 0; fi
+            if grep -qE "Compilation failed|Execution failed for task ':runGameTest'" build.log; then
+              echo "Code error or failed game test - not retrying. Look for the 'error:' or test lines above."
               exit 1
             fi
             echo "Build attempt $attempt failed; waiting 90 seconds before retrying..."
             sleep 90
           done
           exit 1
+
+      # The jar players would download for this version: built against the drop's release version (26.1.2 for
+      # the 26.1 drop, and so on).
+      - name: build the jar to publish
+        id: release
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if [ "$RELEASE" != "$MC" ]; then
+            built=0
+            for attempt in 1 2 3; do
+              if ./gradlew jar -Pmc="$RELEASE" --console=plain 2>&1 | tee release.log; then built=1; break; fi
+              grep -q "Compilation failed" release.log && exit 1
+              echo "Attempt $attempt failed; waiting 90 seconds before retrying..."
+              sleep 90
+            done
+            [ "$built" = 1 ] || { echo "Couldn't build the jar for Minecraft $RELEASE"; exit 1; }
+          fi
+          mkdir -p release
+          find build/libs -name "magic-mob-jars-*+${DROP}.jar" ! -name '*-sources.jar' -exec cp {} release/ \;
+          ls -la release
+          [ "$(ls release | wc -l)" = 1 ] || { echo "Expected one jar for the $DROP drop"; exit 1; }
+
+      # A real Fabric server, installed the way a player or server host would, with the published jar and this
+      # version's Fabric API in its mods folder.
+      - name: start a real Fabric server with the jar
+        id: server
+        if: steps.release.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p server/mods server/config && cd server
+          for attempt in 1 2 3; do
+            INSTALLER="$(curl -fsSL https://meta.fabricmc.net/v2/versions/installer | jq -r '[.[] | select(.stable)][0].version')" \
+              && curl -fsSL -o server.jar "https://meta.fabricmc.net/v2/versions/loader/${MC}/${LOADER}/${INSTALLER}/server/jar" \
+              && curl -fsSL -o mods/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/${FABRIC_API}/fabric-api-${FABRIC_API}.jar" \
+              && break
+            echo "Downloading the Fabric server or Fabric API failed (attempt $attempt); waiting 60 seconds..."
+            sleep 60
+          done
+          [ -s server.jar ] && [ -s mods/fabric-api.jar ] || { echo "Couldn't download the Fabric server or Fabric API ${FABRIC_API}"; exit 1; }
+          cp ../release/*.jar mods/
+          echo "eula=true" > eula.txt
+          printf 'online-mode=false\n' > server.properties
+          # The server reads its console from this pipe, so the test can type commands into it.
+          mkfifo console
+          (timeout -k 30 900 java -Xmx2G -jar server.jar nogui < console > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
+          exec 3> console
+          for i in $(seq 1 400); do
+            grep -qE 'Done \([0-9.]+s\)|BOOT-TEST EXIT' server.log && break
+            sleep 2
+          done
+          if grep -qE 'Done \([0-9.]+s\)' server.log; then
+            # To see that the mod's data loaded, spawn a warden and ask whether it's in the mod's cannot_jar tag.
+            # "Test passed" means the tag loaded.
+            echo "forceload add 0 0" >&3
+            sleep 2
+            echo "summon minecraft:warden 0 200 0 {NoAI:1b,NoGravity:1b,Silent:1b}" >&3
+            sleep 2
+            echo "execute if entity @e[type=#${MOD_ID}:cannot_jar]" >&3
+            sleep 3
+            echo "stop" >&3
+            for i in $(seq 1 60); do grep -q 'BOOT-TEST EXIT' server.log && break; sleep 1; done
+          fi
+          exec 3>&-
+          pkill -f 'server.jar nogui' || true
+          sleep 2
+          echo "---- errors and warnings ----"
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' server.log | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -80 || true
+          echo "---- the tag check ----"
+          grep -E 'Test (passed|failed)|Summoned|Unknown|Incorrect argument' server.log || true
+          echo "---- checks ----"
+          grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
+          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report|Incompatible mods found|requires .* which is missing' server.log; then echo "Crash, mixin error or missing dependency"; exit 1; fi
+          if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
+          grep -q 'Test passed' server.log || { echo "The mod's cannot_jar tag didn't load, so its data (recipes, tags) is probably missing"; exit 1; }
+          echo "A real Fabric server for Minecraft $MC with Fabric API $FABRIC_API started cleanly with the published jar"
+
+      # Starts a real client, creates a world, catches a cow and lets it out with real clicks, and takes screenshots.
+      - name: run the client game test
+        id: client
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          DISPLAY: ':99'
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
+          sleep 2
+          set -o pipefail
+          timeout -k 30 1500 ./gradlew runClientGameTest -Pmc="$MC" --console=plain 2>&1 | tee clienttest.log
+
       - name: look up signatures listed in ci/probe.txt
         if: always()
         run: |
@@ -48,7 +180,7 @@ jobs:
           : > out/probe.txt
           CP=""
           if [ -s ci/probe.txt ]; then
-            ./gradlew -q --no-configuration-cache printClasspath > cp.txt 2>/dev/null || true
+            ./gradlew -q --no-configuration-cache printClasspath -Pmc="$MC" > cp.txt 2>/dev/null || true
             CP="$(tail -1 cp.txt)"
             while read -r c; do
               [ -z "$c" ] && continue
@@ -59,36 +191,48 @@ jobs:
           # ci/probe-code.txt lines are "Class method": prints just that method's bytecode.
           : > out/probe-code.txt
           if [ -s ci/probe-code.txt ]; then
-            [ -n "$CP" ] || { ./gradlew -q --no-configuration-cache printClasspath > cp.txt 2>/dev/null || true; CP="$(tail -1 cp.txt)"; }
+            [ -n "$CP" ] || { ./gradlew -q --no-configuration-cache printClasspath -Pmc="$MC" > cp.txt 2>/dev/null || true; CP="$(tail -1 cp.txt)"; }
             while read -r c m; do
               [ -z "$c" ] && continue
               echo "=== $c $m" >> out/probe-code.txt
               javap -cp "$CP" -c -p "$c" 2>&1 | awk -v m=" $m(" 'index($0, m) && /\(/ {f=1} f {print} f && /^$/ {f=0}' >> out/probe-code.txt || true
             done < ci/probe-code.txt
           fi
-      - name: publish report to the ci/build branch
+
+      - name: publish report to the ci/build-${{ matrix.mc }} branch
         if: always()
         run: |
           {
-            echo "commit $GITHUB_SHA on $GITHUB_REF_NAME: build ${{ steps.build.outcome }}"
-            grep -E "error:|warning: \[|What went wrong|FAILURE" -A4 build.log | head -600 || true
+            echo "commit $GITHUB_SHA on $GITHUB_REF_NAME, Minecraft $MC, Fabric API ${FABRIC_API:-?}"
+            echo "build: ${{ steps.build.outcome }}   release jar: ${{ steps.release.outcome }}   server: ${{ steps.server.outcome }}   client game test: ${{ steps.client.outcome }}"
+            echo "---- build ----"
+            grep -E "error:|warning: \[|What went wrong|FAILURE" -A4 build.log release.log 2>/dev/null | head -600 || true
             echo "---- game tests ----"
-            grep -iE "gametest|game test|test.*(passed|failed)|zacs_mob_jars_test|AssertionException|GameTestAssert" build.log | head -200 || true
+            grep -iE "gametest|game test|test.*(passed|failed)|zacs_mob_jars_test|AssertionException|GameTestAssert" build.log 2>/dev/null | head -200 || true
+            echo "---- server ----"
+            grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin|at net\.|at com\.zacmods|zacs_mob_jars|Test (passed|failed)|Summoned|Unknown' server/server.log 2>/dev/null | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -200 || true
+            echo "---- client game test ----"
+            grep -E '/(ERROR|WARN)\]|Exception|Caused by|AssertionError|at com\.zacmods|zacs_mob_jars' clienttest.log 2>/dev/null | grep -vE 'narrator|flite|Realms|SignedJWT|OpenAL|SoundSystem' | head -150 || true
           } > out/build.txt
-          tail -200 build.log > out/build-tail.txt || true
-          ls -la build/libs > out/libs.txt 2>&1 || true
+          tail -200 build.log > out/build-tail.txt 2>/dev/null || true
+          tail -150 server/server.log > out/server-tail.txt 2>/dev/null || true
+          tail -80 clienttest.log > out/clienttest-tail.txt 2>/dev/null || true
+          ls -la release build/libs > out/libs.txt 2>&1 || true
+          find . -path ./out -prune -o -name '*.png' -path '*screenshots*' -newer build.gradle -print -exec cp {} out/ \; || true
           cd out
           git init -q
-          git checkout -q -b ci/build
+          git checkout -q -b "ci/build-$MC"
           git add .
-          git -c user.name="ZacMods" -c user.email="zacmods@users.noreply.github.com" commit -qm "build report for $GITHUB_SHA"
-          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/build
-      - name: capture build artifacts
-        if: steps.build.outcome == 'success'
+          git -c user.name="ZacMods" -c user.email="zacmods@users.noreply.github.com" commit -qm "Fabric $MC report for $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "ci/build-$MC"
+
+      - name: attach the jar to the run
+        if: matrix.publish && steps.build.outcome == 'success' && steps.server.outcome == 'success' && steps.client.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
-          name: magic-mob-jars-jar
-          path: build/libs/
-      - name: fail if the build failed
-        if: steps.build.outcome != 'success'
+          name: magic-mob-jars-fabric-${{ env.DROP }}
+          path: release/
+
+      - name: fail if anything failed
+        if: steps.build.outcome != 'success' || steps.release.outcome != 'success' || steps.server.outcome != 'success' || steps.client.outcome != 'success'
         run: exit 1
