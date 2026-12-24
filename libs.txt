@@ -1,0 +1,4 @@
+total 44
+drwxr-xr-x  2 runner runner  4096 Dec 24 20:10 .
+drwxr-xr-x 10 runner runner  4096 Dec 24 20:10 ..
+-rw-r--r--  1 runner runner 33314 Dec 24 20:10 magic-mob-jars-neoforge-1.0.0+26.2.jar
