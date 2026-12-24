@@ -6,7 +6,7 @@
 //   src/main/java/.../MobJars.java          registers the jars and listens for right-clicks on mobs
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
-//   src/main/resources/pack.mcmeta          the data pack format for each drop (26.1 and newer)
+//   src/main/resources/pack.mcmeta          the data pack format for each drop
 //   src/before1_21_9                        Forge's own files for Minecraft 1.21.6 to 1.21.8
 //   ../src/before<version> (shared with Fabric and NeoForge) replace files for older Minecraft versions
 //
@@ -42,12 +42,13 @@ def targets = [
 
 // What each drop's jar says it works with: every Minecraft version in the drop, on any Forge from that drop's
 // first one. java is the Java Mojang ships with that Minecraft. pack is the drop's data pack format (from the
-// Minecraft wiki's "Pack format" page); from 26.1 on, Forge won't load the mod's recipes, tags and textures without
-// it. Before 26.1, Forge makes its own pack.mcmeta, so the mod leaves its own out.
+// Minecraft wiki's "Pack format" page); Forge won't load the mod's recipes, tags and textures without it. packMax is
+// the newest format in the drop, where that differs. Before 1.21.9, pack.mcmeta is written the older way, in
+// src/before1_21_9/resources/pack.mcmeta.
 def drops = [
-    '1.21.6' : [minecraft: '[1.21.6,1.21.9)',  forge: '[56,)', java: 21, pack: null],
-    '1.21.9' : [minecraft: '[1.21.9,1.21.11)', forge: '[59,)', java: 21, pack: null],
-    '1.21.11': [minecraft: '[1.21.11,1.22)',   forge: '[61,)', java: 21, pack: null],
+    '1.21.6' : [minecraft: '[1.21.6,1.21.9)',  forge: '[56,)', java: 21, pack: 80, packMax: 81],
+    '1.21.9' : [minecraft: '[1.21.9,1.21.11)', forge: '[59,)', java: 21, pack: 88],
+    '1.21.11': [minecraft: '[1.21.11,1.22)',   forge: '[61,)', java: 21, pack: 94],
     '26.1'   : [minecraft: '[26.1,26.2)',      forge: '[62,)', java: 25, pack: 101],
     '26.2'   : [minecraft: '[26.2,26.3)',      forge: '[65,)', java: 25, pack: 107],
     '26.3'   : [minecraft: '[26.3,26.4)',      forge: '[66,)', java: 25, pack: 121],
@@ -84,7 +85,7 @@ def copyJava = tasks.register('copyJava', Sync) {
 def copyResources = tasks.register('copyResources', Sync) {
     olderSources(it, mc, 'resources', [
         [main: file('../src/main'), olderIn: file('../src'), exclude: ['fabric.mod.json']],
-        [main: file('src/main'), olderIn: file('src'), exclude: drop.pack == null ? ['pack.mcmeta'] : []],
+        [main: file('src/main'), olderIn: file('src')],
     ])
     into layout.buildDirectory.dir('sources/resources')
 }
@@ -141,7 +142,8 @@ def templateValues = [
     version: project.version.toString(),
     minecraft_range: drop.minecraft,
     forge_range: drop.forge,
-    pack_format: String.valueOf(drop.pack),
+    pack_format: drop.pack.toString(),
+    pack_max_format: (drop.packMax ?: drop.pack).toString(),
 ]
 
 processResources {
