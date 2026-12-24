@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +25,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -256,10 +254,6 @@ public class MobJarsGameTests {
 	}
 
 	private static ItemStack craft(GameTestHelper helper, int width, int height, List<ItemStack> items) {
-		ServerLevel level = helper.getLevel();
-		CraftingInput input = CraftingInput.of(width, height, items);
-		return level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
-				.map(recipe -> recipe.value().assemble(input))
-				.orElse(ItemStack.EMPTY);
+		return Crafting.result(helper.getLevel(), CraftingInput.of(width, height, items));
 	}
 }

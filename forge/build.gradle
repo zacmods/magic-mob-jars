@@ -1,12 +1,14 @@
-// The Forge version of Magic Mob Jars. It builds one jar per Minecraft drop (26.1, 26.2, 26.3, 26.4).
+// The Forge version of Magic Mob Jars. It builds one jar per Minecraft drop (1.21.6, 1.21.9, 1.21.11, 26.1, 26.2,
+// 26.3, 26.4).
 //
 // Nearly all the code and every texture, recipe and translation come from the Fabric version in the folder
 // above (../src/main), so both versions always behave the same. Only these are Forge's own:
 //   src/main/java/.../MobJars.java          registers the jars and listens for right-clicks on mobs
 //   src/main/java/.../client/MobJarsClient   adds the tooltip lines
 //   src/main/resources/META-INF/mods.toml   Forge's description of the mod
-//   src/main/resources/pack.mcmeta          the data pack format for each drop
-//   ../src/before26_3 (shared with Fabric and NeoForge) replaces files whose Minecraft format changed in 26.3
+//   src/main/resources/pack.mcmeta          the data pack format for each drop (26.1 and newer)
+//   src/before1_21_9                        Forge's own files for Minecraft 1.21.6 to 1.21.8
+//   ../src/before<version> (shared with Fabric and NeoForge) replace files for older Minecraft versions
 //
 // Build for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:            ./gradlew runClient -Pmc=26.2
@@ -18,27 +20,38 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
 
+apply from: '../gradle/older-versions.gradle'
+
 // Every Minecraft version this can be built for, and the newest Forge build for it.
 // eventbus is the EventBus version that Forge build uses; the annotation checker below has to match it.
 def targets = [
-    '26.1'  : [forge: '62.0.9',  eventbus: '7.0.1', drop: '26.1'],
-    '26.1.1': [forge: '63.0.2',  eventbus: '7.0.1', drop: '26.1'],
-    '26.1.2': [forge: '64.1.8',  eventbus: '7.0.5', drop: '26.1'],
-    '26.2'  : [forge: '65.1.10', eventbus: '7.0.5', drop: '26.2'],
-    '26.3'  : [forge: '66.1.13', eventbus: '7.0.6', drop: '26.3'],
-    '26.4'  : [forge: '67.0.8',  eventbus: '7.0.6', drop: '26.4'],
-    '26.4.1': [forge: '68.0.1',  eventbus: '7.0.6', drop: '26.4'],
+    '1.21.6' : [forge: '56.0.9',  eventbus: '7.0-beta.10', drop: '1.21.6'],
+    '1.21.7' : [forge: '57.0.3',  eventbus: '7.0-beta.10', drop: '1.21.6'],
+    '1.21.8' : [forge: '58.1.26', eventbus: '7.0.1',       drop: '1.21.6'],
+    '1.21.9' : [forge: '59.0.5',  eventbus: '7.0-beta.12', drop: '1.21.9'],
+    '1.21.10': [forge: '60.1.18', eventbus: '7.0.1',       drop: '1.21.9'],
+    '1.21.11': [forge: '61.2.6',  eventbus: '7.0.5',       drop: '1.21.11'],
+    '26.1'   : [forge: '62.0.9',  eventbus: '7.0.1',       drop: '26.1'],
+    '26.1.1' : [forge: '63.0.2',  eventbus: '7.0.1',       drop: '26.1'],
+    '26.1.2' : [forge: '64.1.8',  eventbus: '7.0.5',       drop: '26.1'],
+    '26.2'   : [forge: '65.1.10', eventbus: '7.0.5',       drop: '26.2'],
+    '26.3'   : [forge: '66.1.13', eventbus: '7.0.6',       drop: '26.3'],
+    '26.4'   : [forge: '67.0.8',  eventbus: '7.0.6',       drop: '26.4'],
+    '26.4.1' : [forge: '68.0.1',  eventbus: '7.0.6',       drop: '26.4'],
 ]
 
 // What each drop's jar says it works with: every Minecraft version in the drop, on any Forge from that drop's
-// first one. pack is the drop's data pack format (from the Minecraft wiki's "Pack format" page); Forge won't
-// load the mod's recipes, tags and textures without it. before26_3 swaps in ../src/before26_3/java for code that
-// changed in Minecraft 26.3.
+// first one. java is the Java Mojang ships with that Minecraft. pack is the drop's data pack format (from the
+// Minecraft wiki's "Pack format" page); from 26.1 on, Forge won't load the mod's recipes, tags and textures without
+// it. Before 26.1, Forge makes its own pack.mcmeta, so the mod leaves its own out.
 def drops = [
-    '26.1': [minecraft: '[26.1,26.2)', forge: '[62,)', pack: 101, before26_3: true],
-    '26.2': [minecraft: '[26.2,26.3)', forge: '[65,)', pack: 107, before26_3: true],
-    '26.3': [minecraft: '[26.3,26.4)', forge: '[66,)', pack: 121, before26_3: false],
-    '26.4': [minecraft: '[26.4,27.1)', forge: '[67,)', pack: 129, before26_3: false],
+    '1.21.6' : [minecraft: '[1.21.6,1.21.9)',  forge: '[56,)', java: 21, pack: null],
+    '1.21.9' : [minecraft: '[1.21.9,1.21.11)', forge: '[59,)', java: 21, pack: null],
+    '1.21.11': [minecraft: '[1.21.11,1.22)',   forge: '[61,)', java: 21, pack: null],
+    '26.1'   : [minecraft: '[26.1,26.2)',      forge: '[62,)', java: 25, pack: 101],
+    '26.2'   : [minecraft: '[26.2,26.3)',      forge: '[65,)', java: 25, pack: 107],
+    '26.3'   : [minecraft: '[26.3,26.4)',      forge: '[66,)', java: 25, pack: 121],
+    '26.4'   : [minecraft: '[26.4,27.1)',      forge: '[67,)', java: 25, pack: 129],
 ]
 
 def mc = providers.gradleProperty('mc').get()
@@ -47,52 +60,46 @@ if (target == null) {
     throw new GradleException("Can't build for Minecraft ${mc}. Pick one of: ${targets.keySet().join(', ')}")
 }
 def drop = drops[target.drop]
+def obfuscated = isMinecraftBefore(mc, '26.1')
 
 version = "${mod_version}+${target.drop}"
 base.archivesName = 'magic-mob-jars-forge'
 
-// Mojang ships Java 25 to players from 26.1 on, so the mod targets Java 25.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(drop.java)
 
-// The shared code, copied from ../src/main/java without the Fabric entry point (Forge has its own MobJars).
-// Edit the originals in ../src/main/java, not the copies in build/sharedJava.
-def before26_3 = drop.before26_3
-def copySharedJava = tasks.register('copySharedJava', Sync) {
-    from('../src/main/java') {
-        exclude 'com/zacmods/mobjars/MobJars.java'
-
-        if (before26_3) {
-            exclude 'com/zacmods/mobjars/Dropping.java'
-        }
-    }
-    into layout.buildDirectory.dir('sharedJava')
+// The code that gets compiled: the shared code from ../src/main/java without the Fabric entry point (Forge has its
+// own MobJars), and this folder's own src/main/java. For older Minecraft versions, files from the before<version>
+// folders (../src/before26_3, src/before1_21_9, ...) take the place of the newer ones and old names are put back;
+// ../gradle/older-versions.gradle explains how. Edit the originals, not the copies in build/sources.
+def copyJava = tasks.register('copyJava', Sync) {
+    olderSources(it, mc, 'java', [
+        [main: file('../src/main'), olderIn: file('../src'), exclude: ['com/zacmods/mobjars/MobJars.java']],
+        [main: file('src/main'), olderIn: file('src')],
+    ])
+    into layout.buildDirectory.dir('sources/java')
 }
 
-// Textures, models, recipes, tags and translations, copied from ../src/main/resources the same way.
-// Before 26.3 the recipe advancements are written differently, so ../src/before26_3/resources has its own.
-def copySharedResources = tasks.register('copySharedResources', Sync) {
-    from('../src/main/resources') {
-        exclude 'fabric.mod.json'
-
-        if (before26_3) {
-            exclude 'data/zacs_mob_jars/advancement/recipes/**'
-        }
-    }
-    into layout.buildDirectory.dir('sharedResources')
+// Textures, models, recipes, tags and translations from ../src/main/resources, and this folder's mods.toml and
+// pack.mcmeta, put together the same way.
+def copyResources = tasks.register('copyResources', Sync) {
+    olderSources(it, mc, 'resources', [
+        [main: file('../src/main'), olderIn: file('../src'), exclude: ['fabric.mod.json']],
+        [main: file('src/main'), olderIn: file('src'), exclude: drop.pack == null ? ['pack.mcmeta'] : []],
+    ])
+    into layout.buildDirectory.dir('sources/resources')
 }
 
 sourceSets.main {
-    java.srcDir(copySharedJava)
-
-    resources.srcDir(copySharedResources)
-
-    if (before26_3) {
-        java.srcDir('../src/before26_3/java')
-        resources.srcDir('../src/before26_3/resources')
-    }
+    java.srcDirs = [copyJava]
+    resources.srcDirs = [copyResources]
 }
 
 minecraft {
+    // 1.21.11 and older are obfuscated: Mojang's names (used in the code) are translated to the game's.
+    if (obfuscated) {
+        mappings channel: 'official', version: mc
+    }
+
     runs {
         configureEach {
             workingDir = layout.projectDirectory.dir('run')
@@ -123,13 +130,18 @@ repositories {
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${mc}-${target.forge}".toString())
     annotationProcessor "net.minecraftforge:eventbus-validator:${target.eventbus}"
+
+    // The @Nullable the code uses. Minecraft brings it along from 1.21.11 on; before that it's only needed to compile.
+    if (isMinecraftBefore(mc, '1.21.11')) {
+        compileOnly 'org.jspecify:jspecify:1.0.0'
+    }
 }
 
 def templateValues = [
     version: project.version.toString(),
     minecraft_range: drop.minecraft,
     forge_range: drop.forge,
-    pack_format: drop.pack.toString(),
+    pack_format: String.valueOf(drop.pack),
 ]
 
 processResources {

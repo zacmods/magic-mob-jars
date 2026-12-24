@@ -4,7 +4,7 @@
 		"minecraft:ender_dragon",
 		"minecraft:warden",
 		"minecraft:elder_guardian",
-		"#c:bosses",
-		"#c:capturing_not_supported"
+		{ "id": "#c:bosses", "required": false },
+		{ "id": "#c:capturing_not_supported", "required": false }
 	]
 }

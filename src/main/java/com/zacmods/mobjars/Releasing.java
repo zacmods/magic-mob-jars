@@ -51,7 +51,7 @@ public final class Releasing {
 		}
 
 		// Peaceful removes monsters the moment they appear, which would waste the jar and the mob.
-		if (level.getDifficulty() == Difficulty.PEACEFUL && !mob.getType().isAllowedInPeaceful()) {
+		if (level.getDifficulty() == Difficulty.PEACEFUL && Peaceful.removes(mob)) {
 			return refuse(player, "message.zacs_mob_jars.peaceful", contents);
 		}
 
@@ -78,7 +78,7 @@ public final class Releasing {
 	}
 
 	private static InteractionResult refuse(ServerPlayer player, String message, JarredMob contents) {
-		player.sendOverlayMessage(Component.translatable(message, contents.name()));
+		Messages.show(player, Component.translatable(message, contents.name()));
 		return InteractionResult.FAIL;
 	}
 

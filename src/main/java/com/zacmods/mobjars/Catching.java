@@ -61,7 +61,7 @@ public final class Catching {
 		Component refusal = whyNot(player, mob);
 
 		if (refusal != null) {
-			player.sendOverlayMessage(refusal);
+			Messages.show(player, refusal);
 			return InteractionResult.FAIL;
 		}
 
@@ -69,7 +69,7 @@ public final class Catching {
 		CompoundTag data = save(level, mob);
 
 		if (data == null) {
-			player.sendOverlayMessage(Component.translatable("message.zacs_mob_jars.too_much", name));
+			Messages.show(player, Component.translatable("message.zacs_mob_jars.too_much", name));
 			return InteractionResult.FAIL;
 		}
 
