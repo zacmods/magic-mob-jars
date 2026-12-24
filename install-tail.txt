@@ -1,0 +1,40 @@
+output: /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.8-20250717.133445/server-1.21.8-20250717.133445-srg.jar
+threads: 4
+Names: /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoform/1.21.8-20250717.133445/neoform-1.21.8-20250717.133445-mappings-merged.txt(reversed: false)
+Fix Annotations: true
+Unfinal Parameters: false
+Fix Records: true
+Fix Identifiers: ALL
+Fix SourceFile: JAVA
+Fix Line Numbers: false
+Strip codesigning signatures: false
+Adding Libraries to Inheritance
+Reading Input: /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.8-20250717.133445/server-1.21.8-20250717.133445-slim.jar
+Processor: net.neoforged:AutoRenamingTool: Reading input jar
+Processor: net.neoforged:AutoRenamingTool: Processing entries
+Adding input to inheritance map
+Processing 6728 entries
+Adding extras
+Sorting
+Processor: net.neoforged:AutoRenamingTool: Writing output
+Writing 6729 to output /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.8-20250717.133445/server-1.21.8-20250717.133445-srg.jar
+===============================================================================
+Processor: net.neoforged.installertools:binarypatcher
+  MainClass: net.neoforged.binarypatcher.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/binarypatcher/3.0.13/binarypatcher-3.0.13-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/binarypatcher/3.0.13/binarypatcher-3.0.13-fatjar.jar
+  Args: --clean, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.8-20250717.133445/server-1.21.8-20250717.133445-srg.jar, --output, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/21.8.57/neoforge-21.8.57-server.jar, --apply, /tmp/neoforge_installer9716126717421537254/data/server.lzma
+Applying: 
+  Clean:     /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.8-20250717.133445/server-1.21.8-20250717.133445-srg.jar
+  Output:    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/21.8.57/neoforge-21.8.57-server.jar
+  KeepData:  false
+  Unpatched: false
+  Pack200:   false
+  Legacy:    false
+Loading patches file: /tmp/neoforge_installer9716126717421537254/data/server.lzma
+Processor: net.neoforged.installertools:binarypatcher: Loading patch files
+Processor: net.neoforged.installertools:binarypatcher: Patching input
+Processor: net.neoforged.installertools:binarypatcher: Adding new files
+The server installed successfully
+You can delete this installer file now if you wish
