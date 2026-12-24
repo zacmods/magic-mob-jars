@@ -1,0 +1,81 @@
+[20:08:57] [main/INFO]: ModLauncher running: args [--launchTarget, neoforgeserver, --fml.neoForgeVersion, 21.6.20-beta, --fml.fmlVersion, 9.0.2, --fml.mcVersion, 1.21.6, --fml.neoFormVersion, 20250617.151856, nogui]
+[20:08:57] [main/INFO]: JVM identified as Microsoft OpenJDK 64-Bit Server VM 21.0.11+10-LTS
+[20:08:57] [main/INFO]: ModLauncher 9.0 starting: java version 21.0.11 by Microsoft; OS Linux arch amd64 version 7.0.0-1021-aws
+[20:08:57] [main/WARN]: Configuration file /home/runner/work/magic-mob-jars/magic-mob-jars/server/config/fml.toml is not correct. Correcting
+[20:08:57] [main/WARN]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[20:08:57] [main/WARN]: Incorrect key [earlyWindowControl] was corrected from null to true
+[20:08:57] [main/WARN]: Incorrect key [maxThreads] was corrected from null to -1
+[20:08:57] [main/WARN]: Incorrect key [debugOpenGl] was corrected from null to false
+[20:08:57] [main/WARN]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[20:08:57] [main/WARN]: Incorrect key [disableOptimizedDFU] was corrected from null to true
+[20:08:57] [main/WARN]: Incorrect key [earlyWindowProvider] was corrected from null to fmlearlywindow
+[20:08:57] [main/WARN]: Incorrect key [earlyWindowWidth] was corrected from null to 854
+[20:08:57] [main/WARN]: Incorrect key [earlyWindowHeight] was corrected from null to 480
+[20:08:57] [main/WARN]: Incorrect key [earlyWindowMaximized] was corrected from null to false
+[20:08:57] [main/WARN]: Incorrect key [earlyLoadingScreenTheme] was corrected from null to 
+[20:08:57] [main/INFO]: ImmediateWindowProvider not loading because launch target is neoforgeserver
+[20:08:57] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/work/magic-mob-jars/magic-mob-jars/server/libraries/net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar%2378!/ Service=ModLauncher Env=SERVER
+[20:08:57] [main/WARN]: Configuration file /home/runner/work/magic-mob-jars/magic-mob-jars/server/config/fml.toml is not correct. Correcting
+[20:08:57] [main/INFO]: Found mod file "server-1.21.6-20250617.151856-srg.jar" [locator: production server provider +net.neoforged:neoforge:21.6.20-beta:server]
+[20:08:57] [main/INFO]: Found mod file "neoforge-21.6.20-beta-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[libraries/net/neoforged/neoforge/21.6.20-beta/neoforge-21.6.20-beta-universal.jar]], reader: mod manifest]
+[20:08:57] [main/INFO]: Found mod file "magic-mob-jars-neoforge-1.0.0+1.21.6.jar" [locator: {mods folder locator at /home/runner/work/magic-mob-jars/magic-mob-jars/server/mods}, reader: mod manifest]
+[20:08:57] [main/INFO]: Found 2 dependencies adding them to mods collection
+[20:08:57] [main/INFO]: Found gamelibrary file "mixinextras-neoforge-0.4.1.jar" [parent: neoforge-21.6.20-beta-universal.jar, locator: jarinjar, reader: mod manifest]
+[20:08:57] [main/INFO]: Found library file "net.neoforged.neoforge-coremods-21.6.20-beta.jar" [parent: neoforge-21.6.20-beta-universal.jar, locator: jarinjar, reader: mod manifest]
+[20:08:57] [main/INFO]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Magic Mob Jars 1.0.0+1.21.6 (zacs_mob_jars)
+		Minecraft 1.21.6 (minecraft)
+		NeoForge 21.6.20-beta (neoforge)
+[20:08:57] [main/INFO]: Launching target 'neoforgeserver' with arguments [nogui]
+2026-12-24T20:08:57.912153539Z main WARN Advanced terminal features are not available in this environment
+[20:08:58] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[20:09:03] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.6.20-beta, for MC 1.21.6
+[20:09:03] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: Global NeoForge version check system disabled, no further processing.
+[20:09:03] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:09:03] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/magic-mob-jars/magic-mob-jars/server/libraries/net/minecraft/server/1.21.6-20250617.151856/server-1.21.6-20250617.151856-srg.jar%23134!/assets/.mcassetsroot' uses unexpected schema
+[20:09:03] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/magic-mob-jars/magic-mob-jars/server/libraries/net/minecraft/server/1.21.6-20250617.151856/server-1.21.6-20250617.151856-srg.jar%23134!/data/.mcassetsroot' uses unexpected schema
+[20:09:04] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[20:09:04] [main/INFO] [minecraft/RecipeManager]: Loaded 1409 recipes
+[20:09:04] [main/INFO] [minecraft/AdvancementTree]: Loaded 1522 advancements
+[20:09:04] [main/INFO] [ne.ne.ne.co.cr.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[20:09:05] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.6
+[20:09:05] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[20:09:05] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[20:09:05] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:09:05] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[20:09:05] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[20:09:05] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:09:05] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:09:05] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:09:05] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:09:05] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[20:09:08] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[20:09:08] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:09:09] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:09:10] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[20:09:10] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[20:09:10] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[20:09:11] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[20:09:11] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 2893 ms
+[20:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Done (6.688s)! For help, type "help"
+[20:09:11] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[20:09:12] [Server thread/INFO] [minecraft/MinecraftServer]: There are 2 data pack(s) enabled: [vanilla (built-in)], [mod_data]
+[20:09:12] [Server thread/INFO] [minecraft/MinecraftServer]: There are no more data packs available
+[20:09:12] [Server thread/INFO] [minecraft/MinecraftServer]: Marked chunk [0, 0] in Overworld to be force loaded
+[20:09:14] [Server thread/INFO] [minecraft/MinecraftServer]: Summoned new Warden
+[20:09:16] [Server thread/INFO] [minecraft/MinecraftServer]: Test passed, count: 1
+[20:09:19] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping the server
+[20:09:19] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[20:09:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[20:09:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:09:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+BOOT-TEST EXIT 0
