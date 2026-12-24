@@ -1,0 +1,40 @@
+Considering library net.neoforged:neoforge:26.1.1.15-beta:universal
+Downloaded file locally from jar:/maven/net/neoforged/neoforge/26.1.1.15-beta/neoforge-26.1.1.15-beta-universal.jar, valid checksum.
+Created Temporary Directory: /tmp/neoforge_installer18195220901480602073
+  Extracting: /data/client.lzma
+Building Processors
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> EXTRACT_FILES
+  MainClass: net.neoforged.installertools.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.12/installertools-4.0.12-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.12/installertools-4.0.12-fatjar.jar
+  Args: --task, EXTRACT_FILES, --archive, /home/runner/work/magic-mob-jars/magic-mob-jars/server/installer.jar, --from, data/run.sh, --to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.sh, --exec, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.sh, --from, data/run.bat, --to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.bat, --from, data/user_jvm_args.txt, --to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./user_jvm_args.txt, --optional, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./user_jvm_args.txt, --from, data/win_args.txt, --to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/26.1.1.15-beta/win_args.txt, --from, data/unix_args.txt, --to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/26.1.1.15-beta/unix_args.txt
+Task: EXTRACT_FILES
+Archive: /home/runner/work/magic-mob-jars/magic-mob-jars/server/installer.jar
+Extract: data/run.sh
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.sh
+Extract: data/run.bat
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.bat
+Extract: data/user_jvm_args.txt
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./user_jvm_args.txt
+Extract: data/win_args.txt
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/26.1.1.15-beta/win_args.txt
+Extract: data/unix_args.txt
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/26.1.1.15-beta/unix_args.txt
+Exec:    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.sh
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> PROCESS_MINECRAFT_JAR
+  MainClass: net.neoforged.installertools.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.12/installertools-4.0.12-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.12/installertools-4.0.12-fatjar.jar
+  Args: --task, PROCESS_MINECRAFT_JAR, --no-mod-manifest, --input, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/26.1.1/server-26.1.1.jar, --output, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/minecraft-server-patched/26.1.1.15-beta/minecraft-server-patched-26.1.1.15-beta.jar, --extract-libraries-to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/, --apply-patches, /tmp/neoforge_installer18195220901480602073/data/client.lzma
+Task: PROCESS_MINECRAFT_JAR
+load patch bundle [440ms]
+load input zip [960ms]
+applying patches [152ms]
+write output file [1054ms]
+overall work [2177ms]
+The server installed successfully
+You can delete this installer file now if you wish
