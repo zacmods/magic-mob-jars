@@ -4,6 +4,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -49,7 +50,9 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 			expectFilled(context, true);
 			context.takeScreenshot("mobjars_2_caught");
 
-			context.setScreen(() -> new InventoryScreen(context.computeOnClient(client -> client.player)));
+			// Fetched first: before 26.2, Fabric builds the screen on the game's own thread, where computeOnClient isn't allowed.
+			LocalPlayer player = context.computeOnClient(client -> client.player);
+			context.setScreen(() -> new InventoryScreen(player));
 			context.waitTicks(5);
 			context.takeScreenshot("mobjars_3_inventory");
 
