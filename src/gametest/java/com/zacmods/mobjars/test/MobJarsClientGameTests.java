@@ -1,13 +1,15 @@
 package com.zacmods.mobjars.test;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,20 +23,20 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder()
 				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL)).create()) {
-			world.getConnection().waitForChunksRender();
+			ClientWorld.waitForChunksRender(world);
 			world.getServer().runCommand("time set noon");
 			BlockPos spot = context.computeOnClient(client -> BlockPos.containing(client.player.position()).south(2));
-			world.getServer().runOnServer(_ -> {
-				ServerLevel level = world.getConnection().getServerLevel();
-				Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				Cow cow = Mobs.COW.create(level, EntitySpawnReason.COMMAND);
 				cow.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90.0F, 0.0F);
 				cow.setNoAi(true);
 				level.addFreshEntity(cow);
 			});
 			world.getServer().runCommand("item replace entity @a weapon.mainhand with zacs_mob_jars:echo_jar");
 			world.getServer().runCommand("item replace entity @a hotbar.1 with zacs_mob_jars:amethyst_jar 3");
-			world.getConnection().waitForClientboundEntityUpdates(EntityTypes.COW);
-			context.getInput().lookAt(spot);
+			context.waitFor(client -> !client.level.getEntitiesOfClass(Cow.class, AABB.encapsulatingFullBlocks(spot, spot).inflate(2)).isEmpty());
+			lookAt(context, spot);
 			context.waitTicks(20);
 			context.takeScreenshot("mobjars_1_before");
 
@@ -60,7 +62,7 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			context.waitTicks(20);
 
-			context.getInput().lookAt(spot.below());
+			lookAt(context, spot.below());
 			context.waitTicks(5);
 			context.getInput().holdKey(use);
 			context.waitTicks(3);
@@ -69,6 +71,11 @@ public class MobJarsClientGameTests implements FabricClientGameTest {
 			expectFilled(context, false);
 			context.takeScreenshot("mobjars_4_released");
 		}
+	}
+
+	/** Turns the player to face the middle of a block, the same way Fabric's own lookAt does on 26.1.2 and newer. */
+	private static void lookAt(ClientGameTestContext context, BlockPos pos) {
+		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(pos)));
 	}
 
 	private static void expectFilled(ClientGameTestContext context, boolean expected) {

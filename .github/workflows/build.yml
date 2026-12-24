@@ -60,10 +60,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           set -o pipefail
-          for attempt in 1 2 3; do
+          # Maven Central sometimes turns a runner away for a few minutes ("Too Many Requests"), so wait longer here.
+          for attempt in 1 2 3 4 5; do
             ./gradlew -q --no-configuration-cache printTarget -Pmc="$MC" 2>&1 | tee target.txt && break
-            echo "Reading the version table failed (attempt $attempt); waiting 90 seconds before retrying..."
-            sleep 90
+            echo "Reading the version table failed (attempt $attempt); waiting 2 minutes before retrying..."
+            sleep 120
           done
           for key in fabric_api loader drop release; do
             value="$(grep "^$key=" target.txt | cut -d= -f2)"

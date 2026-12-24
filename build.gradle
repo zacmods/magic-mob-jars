@@ -24,12 +24,12 @@ def targets = [
 
 // What each drop's jar says it works with (every Minecraft version in the drop), and the Minecraft version
 // the published jar for the drop is built against. before26_3 swaps in src/before26_3 for code and data
-// that changed in Minecraft 26.3.
+// that changed in Minecraft 26.3. before26_2 picks the client game test helper for Fabric API before 26.2.
 def drops = [
-	'26.1': [minecraft: '~26.1', release: '26.1.2', before26_3: true],
-	'26.2': [minecraft: '~26.2', release: '26.2',   before26_3: true],
-	'26.3': [minecraft: '~26.3', release: '26.3',   before26_3: false],
-	'26.4': [minecraft: '~26.4', release: '26.4',   before26_3: false],
+	'26.1': [minecraft: '~26.1', release: '26.1.2', before26_3: true,  before26_2: true],
+	'26.2': [minecraft: '~26.2', release: '26.2',   before26_3: true,  before26_2: false],
+	'26.3': [minecraft: '~26.3', release: '26.3',   before26_3: false, before26_2: false],
+	'26.4': [minecraft: '~26.4', release: '26.4',   before26_3: false, before26_2: false],
 ]
 
 def mc = providers.gradleProperty('mc').get()
@@ -86,6 +86,12 @@ fabricApi {
 		enableClientGameTests = true
 		eula = true
 	}
+}
+
+// The one client game test call that Fabric API changed in 26.2 has a copy for each side of that change.
+def clientTestHelper = drop.before26_2 ? 'src/gametest/before26_2/java' : 'src/gametest/since26_2/java'
+sourceSets.matching { it.name == 'gametest' }.configureEach {
+	java.srcDir(clientTestHelper)
 }
 
 dependencies {

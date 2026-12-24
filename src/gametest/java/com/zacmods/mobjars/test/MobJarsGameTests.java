@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -89,7 +88,7 @@ public class MobJarsGameTests {
 
 	@GameTest(structure = ARENA)
 	public void amethystJarMovesAMobOnceThenShatters(GameTestHelper helper) {
-		Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MOB);
+		Cow cow = helper.spawnWithNoFreeWill(Mobs.COW, MOB);
 		cow.setCustomName(Component.literal("Bessie"));
 		cow.setHealth(4.0F);
 		UUID id = cow.getUUID();
@@ -102,7 +101,7 @@ public class MobJarsGameTests {
 
 		clickFloor(helper, player, FAR_FLOOR);
 		check(helper, held(player).isEmpty(), "an amethyst jar should be used up");
-		List<Cow> cows = found(helper, EntityTypes.COW);
+		List<Cow> cows = found(helper, Mobs.COW);
 		check(helper, cows.size() == 1, "there should be exactly one cow, found " + cows.size());
 		Cow released = cows.getFirst();
 		check(helper, released.getHealth() == 4.0F && released.getUUID().equals(id) && "Bessie".equals(released.getName().getString()),
@@ -116,7 +115,7 @@ public class MobJarsGameTests {
 		ServerPlayer player = player(helper, MobJars.ECHO_JAR, 1);
 
 		for (int round = 0; round < 3; round++) {
-			Mob mob = round == 0 ? helper.spawnWithNoFreeWill(EntityTypes.COW, MOB) : found(helper, EntityTypes.COW).getFirst();
+			Mob mob = round == 0 ? helper.spawnWithNoFreeWill(Mobs.COW, MOB) : found(helper, Mobs.COW).getFirst();
 			player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(held(player)));
 			clickMob(player, mob);
 			check(helper, MobJarItem.isFilled(held(player)), "the jar should be full in round " + round);
@@ -124,14 +123,14 @@ public class MobJarsGameTests {
 			check(helper, ItemStack.matches(held(player), new ItemStack(MobJars.ECHO_JAR)), "the jar should be just like a new one in round " + round);
 		}
 
-		check(helper, found(helper, EntityTypes.COW).size() == 1, "there should still be exactly one cow");
+		check(helper, found(helper, Mobs.COW).size() == 1, "there should still be exactly one cow");
 		helper.succeed();
 	}
 
 	@GameTest(structure = ARENA)
 	public void oneJarFromAStackIsFilled(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 3);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.PIG, MOB));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.PIG, MOB));
 		check(helper, held(player).getCount() == 2 && !MobJarItem.isFilled(held(player)), "two empty jars should be left");
 		int filled = 0;
 
@@ -147,15 +146,15 @@ public class MobJarsGameTests {
 	@GameTest(structure = ARENA)
 	public void bossesAreRefused(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.ECHO_JAR, 1);
-		checkRefused(helper, player, helper.spawnWithNoFreeWill(EntityTypes.WARDEN, MOB), "a warden");
-		checkRefused(helper, player, helper.spawnWithNoFreeWill(EntityTypes.ELDER_GUARDIAN, new BlockPos(8, 2, 3)), "an elder guardian");
-		checkRefused(helper, player, helper.spawnWithNoFreeWill(EntityTypes.WITHER, new BlockPos(3, 2, 8)), "a wither");
+		checkRefused(helper, player, helper.spawnWithNoFreeWill(Mobs.WARDEN, MOB), "a warden");
+		checkRefused(helper, player, helper.spawnWithNoFreeWill(Mobs.ELDER_GUARDIAN, new BlockPos(8, 2, 3)), "an elder guardian");
+		checkRefused(helper, player, helper.spawnWithNoFreeWill(Mobs.WITHER, new BlockPos(3, 2, 8)), "a wither");
 		helper.succeed();
 	}
 
 	@GameTest(structure = ARENA)
 	public void onlyTheOwnerCanJarAPet(GameTestHelper helper) {
-		Wolf dog = helper.spawnWithNoFreeWill(EntityTypes.WOLF, MOB);
+		Wolf dog = helper.spawnWithNoFreeWill(Mobs.WOLF, MOB);
 		ServerPlayer owner = player(helper, MobJars.AMETHYST_JAR, 1);
 		ServerPlayer stranger = player(helper, MobJars.AMETHYST_JAR, 1);
 		dog.tame(owner);
@@ -163,7 +162,7 @@ public class MobJarsGameTests {
 		clickMob(owner, dog);
 		check(helper, MobJarItem.isFilled(held(owner)), "the owner should be able to jar the dog");
 		clickFloor(helper, owner, FAR_FLOOR);
-		Wolf released = found(helper, EntityTypes.WOLF).getFirst();
+		Wolf released = found(helper, Mobs.WOLF).getFirst();
 		check(helper, released.isTame() && released.getOwnerReference() != null && released.getOwnerReference().getUUID().equals(owner.getUUID()),
 				"the dog should still know its owner");
 		checkRefused(helper, player(helper, MobJars.AMETHYST_JAR, 1), released, "someone else's dog, after a trip in a jar");
@@ -172,7 +171,7 @@ public class MobJarsGameTests {
 
 	@GameTest(structure = ARENA)
 	public void donkeyIsOnlyRefusedWithAChest(GameTestHelper helper) {
-		Donkey donkey = helper.spawnWithNoFreeWill(EntityTypes.DONKEY, MOB);
+		Donkey donkey = helper.spawnWithNoFreeWill(Mobs.DONKEY, MOB);
 		ServerPlayer player = player(helper, MobJars.ECHO_JAR, 1);
 		donkey.setChest(true);
 		checkRefused(helper, player, donkey, "a donkey with a chest");
@@ -185,8 +184,8 @@ public class MobJarsGameTests {
 	@GameTest(structure = ARENA)
 	public void jarsCannotBeNested(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.ECHO_JAR, 1);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.COW, MOB));
-		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(5, 1, 3));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.COW, MOB));
+		Zombie zombie = helper.spawnWithNoFreeWill(Mobs.ZOMBIE, new BlockPos(5, 1, 3));
 		zombie.setItemSlot(EquipmentSlot.MAINHAND, held(player).copy());
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MobJars.AMETHYST_JAR));
 		player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(held(player)));
@@ -196,14 +195,14 @@ public class MobJarsGameTests {
 
 	@GameTest(structure = ARENA)
 	public void villagerKeepsItsTrades(GameTestHelper helper) {
-		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MOB);
+		Villager villager = helper.spawnWithNoFreeWill(Mobs.VILLAGER, MOB);
 		villager.setVillagerXp(20);
 		int offers = villager.getOffers().size();
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 1);
 		clickMob(player, villager);
 		check(helper, MobJarItem.isFilled(held(player)), "a villager should go in the jar");
 		clickFloor(helper, player, FAR_FLOOR);
-		Villager released = found(helper, EntityTypes.VILLAGER).getFirst();
+		Villager released = found(helper, Mobs.VILLAGER).getFirst();
 		check(helper, released.getVillagerXp() == 20 && released.getOffers().size() == offers, "the villager should keep its experience and trades");
 		helper.succeed();
 	}
@@ -211,9 +210,9 @@ public class MobJarsGameTests {
 	@GameTest(structure = ARENA)
 	public void releasedMonstersDoNotDespawn(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 1);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.CREEPER, MOB));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.CREEPER, MOB));
 		clickFloor(helper, player, FAR_FLOOR);
-		Creeper creeper = found(helper, EntityTypes.CREEPER).getFirst();
+		Creeper creeper = found(helper, Mobs.CREEPER).getFirst();
 		check(helper, creeper.isPersistenceRequired(), "a released creeper should stay around");
 		helper.succeed();
 	}
@@ -221,22 +220,22 @@ public class MobJarsGameTests {
 	@GameTest(structure = ARENA)
 	public void mobStaysInTheJarWhenThereIsNoRoom(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 1);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.COW, MOB));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.COW, MOB));
 		helper.setBlock(FAR_FLOOR.above(2), Blocks.STONE);
 		clickFloor(helper, player, FAR_FLOOR);
-		check(helper, MobJarItem.isFilled(held(player)) && found(helper, EntityTypes.COW).isEmpty(), "the cow should still be in the jar");
+		check(helper, MobJarItem.isFilled(held(player)) && found(helper, Mobs.COW).isEmpty(), "the cow should still be in the jar");
 		helper.succeed();
 	}
 
 	@GameTest(structure = ARENA)
 	public void copiedJarMakesASecondAnimal(GameTestHelper helper) {
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 1);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.COW, MOB));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.COW, MOB));
 		ItemStack copy = held(player).copy();
 		clickFloor(helper, player, FAR_FLOOR);
 		player.setItemInHand(InteractionHand.MAIN_HAND, copy);
 		clickFloor(helper, player, MOB.below());
-		check(helper, found(helper, EntityTypes.COW).size() == 2, "both jars should let out a cow");
+		check(helper, found(helper, Mobs.COW).size() == 2, "both jars should let out a cow");
 		helper.succeed();
 	}
 
@@ -250,7 +249,7 @@ public class MobJarsGameTests {
 
 		// Upgrading a jar that already has a mob in it must not lose the mob.
 		ServerPlayer player = player(helper, MobJars.AMETHYST_JAR, 1);
-		clickMob(player, helper.spawnWithNoFreeWill(EntityTypes.COW, MOB));
+		clickMob(player, helper.spawnWithNoFreeWill(Mobs.COW, MOB));
 		ItemStack upgraded = craft(helper, 2, 1, List.of(held(player).copy(), new ItemStack(Items.ECHO_SHARD)));
 		check(helper, upgraded.is(MobJars.ECHO_JAR) && MobJarItem.isFilled(upgraded), "the cow should move to the Echo Jar");
 		helper.succeed();
