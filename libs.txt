@@ -1,0 +1,12 @@
+build/libs:
+total 64
+drwxr-xr-x  2 runner runner  4096 Dec 24 20:12 .
+drwxr-xr-x 13 runner runner  4096 Dec 24 20:12 ..
+-rw-r--r--  1 runner runner 22628 Dec 24 20:12 magic-mob-jars-1.0.0+1.21.9-sources.jar
+-rw-r--r--  1 runner runner 32755 Dec 24 20:12 magic-mob-jars-1.0.0+1.21.9.jar
+
+release:
+total 40
+drwxr-xr-x  2 runner runner  4096 Dec 24 20:12 .
+drwxr-xr-x 14 runner runner  4096 Dec 24 20:13 ..
+-rw-r--r--  1 runner runner 32755 Dec 24 20:12 magic-mob-jars-1.0.0+1.21.9.jar
