@@ -5,7 +5,7 @@
 //   src/main/java/.../MobJars.java                   registers the jars and listens for right-clicks on mobs
 //   src/main/java/.../client/MobJarsClient.java      adds the tooltip lines
 //   src/main/resources/META-INF/neoforge.mods.toml   NeoForge's description of the mod
-// ../src/before26_3 (shared with Forge) replaces files whose Minecraft format changed in 26.3.
+// ../src/before26_3 (shared with Fabric and Forge) replaces files whose Minecraft format changed in 26.3.
 //
 // Build the jar for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:                    ./gradlew runClient -Pmc=26.2

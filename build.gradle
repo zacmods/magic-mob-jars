@@ -1,5 +1,68 @@
+// The Fabric version of Magic Mob Jars. It builds one jar per Minecraft drop (26.1, 26.2, 26.3, 26.4).
+//
+// Build the jar for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
+// Start a game to try it:                    ./gradlew runClient -Pmc=26.2
+// Without -Pmc it builds for the version set in gradle.properties.
+//
+// The Forge and NeoForge versions (forge/ and neoforge/) use this project's code and data too.
+// src/before26_3 replaces files whose Minecraft format changed in 26.3; all three versions use it for 26.1 and 26.2.
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Every Minecraft version this can be built for, and the newest Fabric API for it.
+def targets = [
+	'26.1'  : [fabricApi: '0.145.1+26.1',   drop: '26.1'],
+	'26.1.1': [fabricApi: '0.145.4+26.1.1', drop: '26.1'],
+	'26.1.2': [fabricApi: '0.155.5+26.1.2', drop: '26.1'],
+	'26.2'  : [fabricApi: '0.161.2+26.2',   drop: '26.2'],
+	'26.3'  : [fabricApi: '0.170.0+26.3',   drop: '26.3'],
+	'26.4'  : [fabricApi: '0.169.4+26.4',   drop: '26.4'],
+	'26.4.1': [fabricApi: '0.170.1+26.4.1', drop: '26.4'],
+]
+
+// What each drop's jar says it works with (every Minecraft version in the drop), and the Minecraft version
+// the published jar for the drop is built against. before26_3 swaps in src/before26_3 for code and data
+// that changed in Minecraft 26.3.
+def drops = [
+	'26.1': [minecraft: '~26.1', release: '26.1.2', before26_3: true],
+	'26.2': [minecraft: '~26.2', release: '26.2',   before26_3: true],
+	'26.3': [minecraft: '~26.3', release: '26.3',   before26_3: false],
+	'26.4': [minecraft: '~26.4', release: '26.4',   before26_3: false],
+]
+
+def mc = providers.gradleProperty('mc').get()
+def target = targets[mc]
+if (target == null) {
+	throw new GradleException("Can't build for Minecraft ${mc}. Pick one of: ${targets.keySet().join(', ')}")
+}
+def drop = drops[target.drop]
+
+version = "${mod_version}+${target.drop}"
+
+// For 26.1 and 26.2, the files in src/before26_3 take the place of the newer ones in src/main. Gradle can't leave
+// out a file from one folder but not another, so src/main is copied without them first. Edit the originals in
+// src/main, not the copies in build/.
+if (drop.before26_3) {
+	def mainJavaBefore26_3 = tasks.register('mainJavaBefore26_3', Sync) {
+		from('src/main/java') {
+			exclude 'com/zacmods/mobjars/Dropping.java'
+		}
+		into layout.buildDirectory.dir('before26_3/java')
+	}
+
+	def mainResourcesBefore26_3 = tasks.register('mainResourcesBefore26_3', Sync) {
+		from('src/main/resources') {
+			exclude 'data/zacs_mob_jars/advancement/recipes/**'
+		}
+		into layout.buildDirectory.dir('before26_3/resources')
+	}
+
+	sourceSets.main {
+		java.srcDirs = [mainJavaBefore26_3, 'src/before26_3/java']
+		resources.srcDirs = [mainResourcesBefore26_3, 'src/before26_3/resources']
+	}
 }
 
 loom {
@@ -26,17 +89,21 @@ fabricApi {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${mc}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
 }
 
+def templateValues = [
+	version: project.version.toString(),
+	minecraft: drop.minecraft,
+]
+
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	inputs.properties(templateValues)
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand(templateValues)
 	}
 }
 
@@ -56,6 +123,21 @@ jar {
 
 	from("LICENSE") {
 		rename { "${it}_$projectName" }
+	}
+}
+
+// Used by the build workflow: the Fabric API and Loader to put on the test server, the drop this version
+// belongs to, and which Minecraft version the published jar for that drop is built against.
+def fabricApiVersion = target.fabricApi
+def loaderVersion = project.loader_version
+def dropName = target.drop
+def releaseVersion = drop.release
+tasks.register('printTarget') {
+	doLast {
+		println "fabric_api=${fabricApiVersion}"
+		println "loader=${loaderVersion}"
+		println "drop=${dropName}"
+		println "release=${releaseVersion}"
 	}
 }
 

@@ -1,6 +1,6 @@
 # Magic Mob Jars
 
-By **ZacMods**. A Fabric mod for **Minecraft 26.4** that lets you put a mob in a jar, carry it in your inventory, and let it out somewhere else.
+By **ZacMods**. A mod for **Minecraft 26.1 to 26.4** (Fabric, Forge and NeoForge) that lets you put a mob in a jar, carry it in your inventory, and let it out somewhere else.
 
 | Jar | Recipe | Uses |
 |---|---|---|
@@ -29,6 +29,30 @@ A mob also stays in its jar if there's no room for it, or if it's a monster and 
 - A villager gives up its old bed and workstation when caught, and finds new ones where you let it out.
 - If a full jar is destroyed, for example in lava, the mob is lost with it.
 - The server and every player need the mod and Fabric API (or, on Forge or NeoForge, that loader's jar for their Minecraft version).
+
+## Fabric
+
+Each Minecraft drop needs its own jar. Every one needs Fabric API for the same Minecraft version.
+
+| Jar | Minecraft |
+|---|---|
+| `magic-mob-jars-1.0.0+26.1.jar` | 26.1, 26.1.1, 26.1.2 |
+| `magic-mob-jars-1.0.0+26.2.jar` | 26.2 |
+| `magic-mob-jars-1.0.0+26.3.jar` | 26.3 |
+| `magic-mob-jars-1.0.0+26.4.jar` | 26.4, 26.4.1 |
+
+To build one yourself (Java 25), run this in the main folder. The jar lands in `build/libs/`.
+
+```
+./gradlew build -Pmc=26.4
+```
+
+Use `-Pmc=26.1.2`, `26.2` or `26.3` for the other drops. `./gradlew runClient -Pmc=26.4` starts a game with the mod in it.
+
+The `build` workflow runs on each push. For every version from 26.1 to 26.4.1 it runs the game tests (catching and
+letting out mobs in a real server and with real clicks in a real client), starts a real Fabric server with the jar
+players would download, and attaches the four jars to the run. `build.gradle` lists the Fabric API used for each
+Minecraft version.
 
 ## Forge
 
@@ -84,8 +108,8 @@ The `neoforge` workflow runs on each push. For every version from 26.1 to 26.4.1
 starts it with the jar players would download, and starts a client with the mod. It attaches the four jars to the run.
 `neoforge/build.gradle` lists the NeoForge build used for each Minecraft version.
 
-Files that changed format in Minecraft 26.3 have older copies in `src/before26_3/`, which the Forge and NeoForge
-versions use for 26.1 and 26.2.
+Files that changed format in Minecraft 26.3 have older copies in `src/before26_3/`, which the Fabric, Forge and
+NeoForge versions use for 26.1 and 26.2.
 
 ## Changing things
 

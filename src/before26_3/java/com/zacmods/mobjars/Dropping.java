@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Drops an item at a player's feet, for Minecraft 26.1 and 26.2.
  *
- * <p>The Forge and NeoForge builds use this instead of {@code src/main/java/com/zacmods/mobjars/Dropping.java} for those
+ * <p>The Fabric, Forge and NeoForge builds use this instead of {@code src/main/java/com/zacmods/mobjars/Dropping.java} for those
  * versions, because {@code Player#drop} only gained its {@code Prediction} argument in 26.3.
  */
 final class Dropping {
