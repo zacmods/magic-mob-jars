@@ -1,0 +1,40 @@
+Extract: data/unix_args.txt
+         /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/21.10.64/unix_args.txt
+Exec:    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./run.sh
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> DOWNLOAD_MOJMAPS
+  MainClass: net.neoforged.installertools.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.6/installertools-4.0.6-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.6/installertools-4.0.6-fatjar.jar
+  Args: --task, DOWNLOAD_MOJMAPS, --version, 1.21.10, --side, server, --output, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.10/server-1.21.10-mappings.txt
+Task: DOWNLOAD_MOJMAPS
+MC Version: 1.21.10
+Side:       server
+Output:     /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.10/server-1.21.10-mappings.txt
+Downloaded Mojang mappings for 1.21.10
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> PROCESS_MINECRAFT_JAR
+  MainClass: net.neoforged.installertools.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.6/installertools-4.0.6-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/installertools/4.0.6/installertools-4.0.6-fatjar.jar
+  Args: --task, PROCESS_MINECRAFT_JAR, --input, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.10/server-1.21.10.jar, --input-mappings, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.10/server-1.21.10-mappings.txt, --output, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/minecraft-server-patched/21.10.64/minecraft-server-patched-21.10.64.jar, --extract-libraries-to, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/, --neoform-data, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoform/1.21.10-20251010.172816/neoform-1.21.10-20251010.172816-mappings.tsrg.lzma, --apply-patches, /tmp/neoforge_installer5800080547956012107/data/client.lzma
+Task: PROCESS_MINECRAFT_JAR
+load parameter mappings [703ms]
+load mappings [1322ms]
+load patch bundle [630ms]
+load input zip [1425ms]
+merge mappings [310ms]
+Adding Libraries to Inheritance
+Processor: net.neoforged.installertools:installertools -> PROCESS_MINECRAFT_JAR: Processing entries
+Adding input to inheritance map
+Processing 14485 entries
+Adding extras
+Sorting
+deobfuscate jar [2494ms]
+applying patches [211ms]
+write output file [1032ms]
+overall work [5382ms]
+The server installed successfully
+You can delete this installer file now if you wish
