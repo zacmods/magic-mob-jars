@@ -1,11 +1,11 @@
-# Builds the NeoForge version (the neoforge/ folder) and tests it on every Minecraft version from 26.1 to 26.4.1:
+# Builds the NeoForge version (the neoforge/ folder) and tests it on every Minecraft version from 1.21.6 to 26.4.1:
 #   1. builds the jar that would be published for that version's drop,
 #   2. installs a real NeoForge server for that exact version, adds that jar, starts it, and checks that the
 #      mod and its data (recipes, tags) loaded without errors,
 #   3. starts a real client (on a virtual display) with the mod, built for that exact version.
 # Fails if a build doesn't compile, or if the game crashes or reports a problem with this mod's data or assets.
 #
-# The four jars to publish (one per drop: 26.1, 26.2, 26.3, 26.4) are attached to the run as artifacts.
+# The seven jars to publish (one per drop: 1.21.6, 1.21.9, 1.21.11, 26.1, 26.2, 26.3, 26.4) are attached to the run as artifacts.
 # The other versions are run only to check that those jars really do cover every version in their drop.
 # A short report for each version is pushed to the ci/neoforge-<version> branch.
 
@@ -25,13 +25,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '26.1',   publish: false }
-          - { mc: '26.1.1', publish: false }
-          - { mc: '26.1.2', publish: true }
-          - { mc: '26.2',   publish: true }
-          - { mc: '26.3',   publish: true }
-          - { mc: '26.4',   publish: true }
-          - { mc: '26.4.1', publish: false }
+          - { mc: '1.21.6',  publish: false }
+          - { mc: '1.21.7',  publish: false }
+          - { mc: '1.21.8',  publish: true }
+          - { mc: '1.21.9',  publish: false }
+          - { mc: '1.21.10', publish: true }
+          - { mc: '1.21.11', publish: true }
+          - { mc: '26.1',    publish: false }
+          - { mc: '26.1.1',  publish: false }
+          - { mc: '26.1.2',  publish: true }
+          - { mc: '26.2',    publish: true }
+          - { mc: '26.3',    publish: true }
+          - { mc: '26.4',    publish: true }
+          - { mc: '26.4.1',  publish: false }
     defaults:
       run:
         working-directory: neoforge
@@ -42,7 +48,9 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v6
       - uses: actions/setup-java@v5
         with:
-          java-version: '25'
+          java-version: |
+            21
+            25
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - name: Install a virtual display
@@ -65,8 +73,10 @@ jobs:
           done
           NEOFORGE="$(grep '^neoforge=' target.txt | cut -d= -f2)"
           RELEASE="$(grep '^release=' target.txt | cut -d= -f2)"
-          [ -n "$NEOFORGE" ] && [ -n "$RELEASE" ] || { echo "Couldn't read the version table in build.gradle"; exit 1; }
+          JAVA="$(grep '^java=' target.txt | cut -d= -f2)"
+          [ -n "$NEOFORGE" ] && [ -n "$RELEASE" ] && [ -n "$JAVA" ] || { echo "Couldn't read the version table in build.gradle"; exit 1; }
           echo "NEOFORGE=$NEOFORGE" >> "$GITHUB_ENV"
+          echo "JAVA=$JAVA" >> "$GITHUB_ENV"
           echo "Minecraft $MC: testing on NeoForge $NEOFORGE with the jar built for Minecraft $RELEASE"
           for attempt in 1 2 3; do
             if ./gradlew build -Pmc="$RELEASE" --console=plain 2>&1 | tee build.log; then
@@ -90,6 +100,10 @@ jobs:
         continue-on-error: true
         working-directory: .
         run: |
+          # The Java that Mojang ships with this Minecraft (21 for 1.21.x, 25 for 26.x), as players would have it.
+          JAVA_HOME_FOR_MC="$(printenv "JAVA_HOME_${JAVA}_X64")"
+          [ -x "$JAVA_HOME_FOR_MC/bin/java" ] || { echo "Java $JAVA isn't installed"; exit 1; }
+          export PATH="$JAVA_HOME_FOR_MC/bin:$PATH"
           mkdir -p server && cd server
           for attempt in 1 2 3; do
             curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/${NEOFORGE}/neoforge-${NEOFORGE}-installer.jar" \

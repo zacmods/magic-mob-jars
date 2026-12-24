@@ -1,11 +1,13 @@
-// The NeoForge version of Magic Mob Jars. It builds one jar per Minecraft drop (26.1, 26.2, 26.3, 26.4).
+// The NeoForge version of Magic Mob Jars. It builds one jar per Minecraft drop (1.21.6, 1.21.9, 1.21.11, 26.1,
+// 26.2, 26.3, 26.4).
 //
 // Nearly all the code and every texture, recipe and translation come from the Fabric version in the folder
 // above (../src/main), so every version behaves the same. Only these are NeoForge's own:
 //   src/main/java/.../MobJars.java                   registers the jars and listens for right-clicks on mobs
 //   src/main/java/.../client/MobJarsClient.java      adds the tooltip lines
 //   src/main/resources/META-INF/neoforge.mods.toml   NeoForge's description of the mod
-// ../src/before26_3 (shared with Fabric and Forge) replaces files whose Minecraft format changed in 26.3.
+//   src/before26_1                                   NeoForge's own files for Minecraft 1.21.11 and older
+// ../src/before<version> (shared with Fabric and Forge) replace files for older Minecraft versions.
 //
 // Build the jar for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:                    ./gradlew runClient -Pmc=26.2
@@ -16,25 +18,36 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 
+apply from: '../gradle/older-versions.gradle'
+
 // Every Minecraft version this can be built for, and the newest NeoForge build for it.
 def targets = [
-    '26.1'  : [neoforge: '26.1.0.19-beta', drop: '26.1'],
-    '26.1.1': [neoforge: '26.1.1.15-beta', drop: '26.1'],
-    '26.1.2': [neoforge: '26.1.2.130',     drop: '26.1'],
-    '26.2'  : [neoforge: '26.2.0.95',      drop: '26.2'],
-    '26.3'  : [neoforge: '26.3.0.119',     drop: '26.3'],
-    '26.4'  : [neoforge: '26.4.0.34-beta', drop: '26.4'],
-    '26.4.1': [neoforge: '26.4.1.5-beta',  drop: '26.4'],
+    '1.21.6' : [neoforge: '21.6.20-beta',   drop: '1.21.6'],
+    '1.21.7' : [neoforge: '21.7.25-beta',   drop: '1.21.6'],
+    '1.21.8' : [neoforge: '21.8.57',        drop: '1.21.6'],
+    '1.21.9' : [neoforge: '21.9.16-beta',   drop: '1.21.9'],
+    '1.21.10': [neoforge: '21.10.64',       drop: '1.21.9'],
+    '1.21.11': [neoforge: '21.11.48',       drop: '1.21.11'],
+    '26.1'   : [neoforge: '26.1.0.19-beta', drop: '26.1'],
+    '26.1.1' : [neoforge: '26.1.1.15-beta', drop: '26.1'],
+    '26.1.2' : [neoforge: '26.1.2.130',     drop: '26.1'],
+    '26.2'   : [neoforge: '26.2.0.95',      drop: '26.2'],
+    '26.3'   : [neoforge: '26.3.0.119',     drop: '26.3'],
+    '26.4'   : [neoforge: '26.4.0.34-beta', drop: '26.4'],
+    '26.4.1' : [neoforge: '26.4.1.5-beta',  drop: '26.4'],
 ]
 
 // What each drop's jar says it works with: every Minecraft version in the drop, on any NeoForge for it.
-// release is the Minecraft version the published jar for the drop is built against. before26_3 swaps in
-// ../src/before26_3 for code and data that changed in Minecraft 26.3.
+// release is the Minecraft version the published jar for the drop is built against, and java the Java Mojang ships
+// with that Minecraft.
 def drops = [
-    '26.1': [minecraft: '[26.1,26.2)', neoforge: '[26.1,)', release: '26.1.2', before26_3: true],
-    '26.2': [minecraft: '[26.2,26.3)', neoforge: '[26.2,)', release: '26.2',   before26_3: true],
-    '26.3': [minecraft: '[26.3,26.4)', neoforge: '[26.3,)', release: '26.3',   before26_3: false],
-    '26.4': [minecraft: '[26.4,26.5)', neoforge: '[26.4,)', release: '26.4',   before26_3: false],
+    '1.21.6' : [minecraft: '[1.21.6,1.21.9)',  neoforge: '[21.6,)',  release: '1.21.8',  java: 21],
+    '1.21.9' : [minecraft: '[1.21.9,1.21.11)', neoforge: '[21.9,)',  release: '1.21.10', java: 21],
+    '1.21.11': [minecraft: '[1.21.11,1.22)',   neoforge: '[21.11,)', release: '1.21.11', java: 21],
+    '26.1'   : [minecraft: '[26.1,26.2)',      neoforge: '[26.1,)',  release: '26.1.2',  java: 25],
+    '26.2'   : [minecraft: '[26.2,26.3)',      neoforge: '[26.2,)',  release: '26.2',    java: 25],
+    '26.3'   : [minecraft: '[26.3,26.4)',      neoforge: '[26.3,)',  release: '26.3',    java: 25],
+    '26.4'   : [minecraft: '[26.4,26.5)',      neoforge: '[26.4,)',  release: '26.4',    java: 25],
 ]
 
 def mc = providers.gradleProperty('mc').get()
@@ -47,44 +60,33 @@ def drop = drops[target.drop]
 version = "${mod_version}+${target.drop}"
 base.archivesName = 'magic-mob-jars-neoforge'
 
-// Mojang ships Java 25 to players from 26.1 on, so the mod targets Java 25.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(drop.java)
 
-// The shared code, copied from ../src/main/java without the Fabric entry point (NeoForge has its own MobJars).
-// Edit the originals in ../src/main/java, not the copies in build/sharedJava.
-def before26_3 = drop.before26_3
-def copySharedJava = tasks.register('copySharedJava', Sync) {
-    from('../src/main/java') {
-        exclude 'com/zacmods/mobjars/MobJars.java'
-
-        if (before26_3) {
-            exclude 'com/zacmods/mobjars/Dropping.java'
-        }
-    }
-    into layout.buildDirectory.dir('sharedJava')
+// The code that gets compiled: the shared code from ../src/main/java without the Fabric entry point (NeoForge has its
+// own MobJars), and this folder's own src/main/java. For older Minecraft versions, files from the before<version>
+// folders (../src/before26_3, src/before26_1, ...) take the place of the newer ones and old names are put back;
+// ../gradle/older-versions.gradle explains how. Edit the originals, not the copies in build/sources.
+def copyJava = tasks.register('copyJava', Sync) {
+    olderSources(it, mc, 'java', [
+        [main: file('../src/main'), olderIn: file('../src'), exclude: ['com/zacmods/mobjars/MobJars.java']],
+        [main: file('src/main'), olderIn: file('src')],
+    ])
+    into layout.buildDirectory.dir('sources/java')
 }
 
-// Textures, models, recipes, tags and translations, copied from ../src/main/resources the same way.
-// Before 26.3 the recipe advancements are written differently, so ../src/before26_3/resources has its own.
-def copySharedResources = tasks.register('copySharedResources', Sync) {
-    from('../src/main/resources') {
-        exclude 'fabric.mod.json'
-
-        if (before26_3) {
-            exclude 'data/zacs_mob_jars/advancement/recipes/**'
-        }
-    }
-    into layout.buildDirectory.dir('sharedResources')
+// Textures, models, recipes, tags and translations from ../src/main/resources, and this folder's
+// neoforge.mods.toml, put together the same way.
+def copyResources = tasks.register('copyResources', Sync) {
+    olderSources(it, mc, 'resources', [
+        [main: file('../src/main'), olderIn: file('../src'), exclude: ['fabric.mod.json']],
+        [main: file('src/main'), olderIn: file('src')],
+    ])
+    into layout.buildDirectory.dir('sources/resources')
 }
 
 sourceSets.main {
-    java.srcDir(copySharedJava)
-    resources.srcDir(copySharedResources)
-
-    if (before26_3) {
-        java.srcDir('../src/before26_3/java')
-        resources.srcDir('../src/before26_3/resources')
-    }
+    java.srcDirs = [copyJava]
+    resources.srcDirs = [copyResources]
 }
 
 neoForge {
@@ -118,6 +120,17 @@ neoForge {
     }
 }
 
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // The @Nullable the code uses. Minecraft brings it along from 1.21.11 on; before that it's only needed to compile.
+    if (isMinecraftBefore(mc, '1.21.11')) {
+        compileOnly 'org.jspecify:jspecify:1.0.0'
+    }
+}
+
 def templateValues = [
     version: project.version.toString(),
     minecraft_range: drop.minecraft,
@@ -145,14 +158,16 @@ jar {
     }
 }
 
-// Used by the NeoForge workflow: the NeoForge build to install on the test server, and which Minecraft version
-// the published jar for this version's drop is built against.
+// Used by the NeoForge workflow: the NeoForge build to install on the test server, which Minecraft version
+// the published jar for this version's drop is built against, and the Java to run that server with.
 def neoforgeVersion = target.neoforge
 def releaseVersion = drop.release
+def javaVersion = drop.java
 tasks.register('printTarget') {
     doLast {
         println "neoforge=${neoforgeVersion}"
         println "release=${releaseVersion}"
+        println "java=${javaVersion}"
     }
 }
 

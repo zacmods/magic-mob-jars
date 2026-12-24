@@ -1,0 +1,125 @@
+// Building for older Minecraft versions. Shared by the Fabric (build.gradle), Forge (forge/build.gradle) and
+// NeoForge (neoforge/build.gradle) builds, which load it with `apply from:`.
+//
+// The code in src/main (and forge/src/main, neoforge/src/main and src/gametest) is written for the newest Minecraft.
+// When an older version needs something done differently, the older way goes in a folder named after the first
+// version that has the new way, next to main: src/before26_3 is for every version before 26.3, src/before1_21_9 for
+// every version before 1.21.9. A file in such a folder takes the place of the file with the same name in main. If
+// more than one of these folders has the file, the one for the oldest version wins.
+//
+// Names that changed without anything else changing (a class that moved to another package, say) are listed in
+// `renames` below instead, so main keeps a single copy. They're changed back in the copy that gets compiled.
+
+// Every name that changed, under the first Minecraft version with the new name. Building for an older version
+// turns each new name (on the left) back into the old one (on the right), in .java files.
+def renames = [
+    '26.1': [
+        // Fabric API switched to Mojang's names in 26.1.
+        'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents': 'net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents',
+        'CreativeModeTabEvents.modifyOutputEvent': 'ItemGroupEvents.modifyEntriesEvent',
+        'getClientLevel()': 'getClientWorld()',
+    ],
+    '1.21.11': [
+        'Identifier': 'ResourceLocation',
+        'net.minecraft.world.entity.animal.cow.': 'net.minecraft.world.entity.animal.',
+        'net.minecraft.world.entity.animal.equine.': 'net.minecraft.world.entity.animal.horse.',
+        'net.minecraft.world.entity.monster.zombie.': 'net.minecraft.world.entity.monster.',
+        'net.minecraft.world.entity.npc.villager.': 'net.minecraft.world.entity.npc.',
+    ],
+]
+
+/** True if Minecraft version {@code a} (such as 1.21.8 or 26.2) came out before version {@code b}. */
+def isBefore = { String a, String b ->
+    List<Integer> x = a.tokenize('.')*.toInteger()
+    List<Integer> y = b.tokenize('.')*.toInteger()
+
+    for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+        int p = i < x.size() ? x[i] : 0
+        int q = i < y.size() ? y[i] : 0
+
+        if (p != q) {
+            return p < q
+        }
+    }
+
+    return false
+}
+
+/** The before<version> folders in {@code dir} that Minecraft {@code mc} needs, newest version first. */
+def olderFolders = { File dir, String mc ->
+    def versionOf = { File folder -> folder.name.substring('before'.length()).replace('_', '.') }
+    def found = (dir.listFiles() ?: []).findAll { it.directory && it.name ==~ /before\d+(_\d+)*/ && isBefore(mc, versionOf(it)) }
+    return found.sort { f, g -> isBefore(versionOf(f), versionOf(g)) ? 1 : -1 }
+}
+
+/** Every file under {@code dir}, as paths relative to it. */
+def filesIn = { File dir ->
+    List<String> paths = []
+    dir.eachFileRecurse(groovy.io.FileType.FILES) { paths << dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') }
+    return paths
+}
+
+/** The renames that apply to Minecraft {@code mc}, newest first. */
+def renamesFor = { String mc ->
+    Map<String, String> found = [:]
+    renames.each { version, names ->
+        if (isBefore(mc, version)) {
+            found.putAll(names)
+        }
+    }
+    return found
+}
+
+ext.isMinecraftBefore = isBefore
+
+/**
+ * True if Minecraft {@code mc} needs anything from this file for the {@code sub} folder ('java' or 'resources') of
+ * the main folder whose before<version> folders are in {@code olderIn}.
+ */
+ext.needsOlderSources = { String mc, File olderIn, String sub ->
+    return (sub == 'java' && !renamesFor(mc).isEmpty()) || olderFolders(olderIn, mc).any { new File(it, sub).directory }
+}
+
+/**
+ * Fills a Sync task with the files for Minecraft {@code mc}: each layer's main folder, with the older versions'
+ * files swapped in and old names put back. {@code sub} is 'java' or 'resources'. A layer is a map of
+ *   main:    the folder written for the newest Minecraft, such as src/main or src/gametest
+ *   olderIn: the folder that holds its before<version> folders, such as src or src/gametest
+ *   exclude: paths (under sub) to leave out, optional
+ */
+ext.olderSources = { Sync task, String mc, String sub, List<Map> layers ->
+    layers.each { layer ->
+        List<String> skip = layer.exclude ?: []
+        List<File> folders = olderFolders(layer.olderIn, mc).collect { new File(it, sub) }.findAll { it.directory }
+        List<List<String>> provided = folders.collect { filesIn(it) }
+
+        task.from(new File(layer.main, sub)) {
+            exclude(skip)
+            exclude(provided.flatten())
+        }
+
+        // Folders come newest first, so a file that an older version's folder also has is left out here.
+        folders.eachWithIndex { folder, i ->
+            List<String> replacedLater = provided.drop(i + 1).flatten()
+            task.from(folder) {
+                exclude(skip)
+                exclude(replacedLater)
+            }
+        }
+    }
+
+    if (sub == 'java') {
+        // Each rename as [regex, replacement]. A name that starts or ends with a letter only matches whole words.
+        List<List<String>> pairs = renamesFor(mc).collect { String from, String to ->
+            String start = from[0] ==~ /\w/ ? '\\b' : ''
+            String end = from[-1] ==~ /\w/ ? '\\b' : ''
+            [start + java.util.regex.Pattern.quote(from) + end, java.util.regex.Matcher.quoteReplacement(to)]
+        }
+
+        if (!pairs.isEmpty()) {
+            task.filesMatching('**/*.java') {
+                filter { String line -> pairs.inject(line) { String text, List<String> pair -> text.replaceAll(pair[0], pair[1]) } }
+            }
+        }
+    }
+}

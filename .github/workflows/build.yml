@@ -1,11 +1,11 @@
-# Builds the Fabric version and tests it on every Minecraft version from 26.1 to 26.4.1 (or manually from the
+# Builds the Fabric version and tests it on every Minecraft version from 1.21.6 to 26.4.1 (or manually from the
 # Actions tab). For each version it:
 #   1. builds the mod for that exact version and runs the server game tests (src/gametest) in a real server,
 #   2. builds the jar that would be published for that version's drop, starts a real Fabric server with it and
 #      that version's Fabric API, and checks that the mod and its data (recipes, tags) loaded without errors,
 #   3. runs the client game test, which catches and lets out a cow with real clicks and takes screenshots.
 #
-# The four jars to publish (one per drop: 26.1, 26.2, 26.3, 26.4) are attached to the run as the
+# The seven jars to publish (one per drop: 1.21.6, 1.21.9, 1.21.11, 26.1, 26.2, 26.3, 26.4) are attached to the run as the
 # magic-mob-jars-fabric-<drop> artifacts. The other versions are run only to check that those jars really do
 # cover every version in their drop. A short report and the screenshots for each version are pushed to the
 # ci/build-<version> branch.
@@ -26,13 +26,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '26.1',   publish: false }
-          - { mc: '26.1.1', publish: false }
-          - { mc: '26.1.2', publish: true }
-          - { mc: '26.2',   publish: true }
-          - { mc: '26.3',   publish: true }
-          - { mc: '26.4',   publish: true }
-          - { mc: '26.4.1', publish: false }
+          - { mc: '1.21.6',  publish: false }
+          - { mc: '1.21.7',  publish: false }
+          - { mc: '1.21.8',  publish: true }
+          - { mc: '1.21.9',  publish: false }
+          - { mc: '1.21.10', publish: true }
+          - { mc: '1.21.11', publish: true }
+          - { mc: '26.1',    publish: false }
+          - { mc: '26.1.1',  publish: false }
+          - { mc: '26.1.2',  publish: true }
+          - { mc: '26.2',    publish: true }
+          - { mc: '26.3',    publish: true }
+          - { mc: '26.4',    publish: true }
+          - { mc: '26.4.1',  publish: false }
     env:
       MC: ${{ matrix.mc }}
     steps:
@@ -43,7 +49,9 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          java-version: '25'
+          java-version: |
+            21
+            25
           distribution: 'microsoft'
       - name: setup gradle (with dependency cache)
         uses: gradle/actions/setup-gradle@v6
@@ -66,7 +74,7 @@ jobs:
             echo "Reading the version table failed (attempt $attempt); waiting 2 minutes before retrying..."
             sleep 120
           done
-          for key in fabric_api loader drop release; do
+          for key in fabric_api loader drop release java; do
             value="$(grep "^$key=" target.txt | cut -d= -f2)"
             [ -n "$value" ] || { echo "Couldn't read $key from the version table in build.gradle"; exit 1; }
             echo "$(echo "$key" | tr a-z A-Z)=$value" >> "$GITHUB_ENV"
@@ -83,7 +91,7 @@ jobs:
           exit 1
 
       # The jar players would download for this version: built against the drop's release version (26.1.2 for
-      # the 26.1 drop, and so on).
+      # the 26.1 drop, and so on). assemble also makes the remapped jar for Minecraft 1.21.11 and older.
       - name: build the jar to publish
         id: release
         if: steps.build.outcome == 'success'
@@ -93,7 +101,7 @@ jobs:
           if [ "$RELEASE" != "$MC" ]; then
             built=0
             for attempt in 1 2 3; do
-              if ./gradlew jar -Pmc="$RELEASE" --console=plain 2>&1 | tee release.log; then built=1; break; fi
+              if ./gradlew assemble -Pmc="$RELEASE" --console=plain 2>&1 | tee release.log; then built=1; break; fi
               grep -q "Compilation failed" release.log && exit 1
               echo "Attempt $attempt failed; waiting 90 seconds before retrying..."
               sleep 90
@@ -123,11 +131,14 @@ jobs:
           done
           [ -s server.jar ] && [ -s mods/fabric-api.jar ] || { echo "Couldn't download the Fabric server or Fabric API ${FABRIC_API}"; exit 1; }
           cp ../release/*.jar mods/
+          # The Java that Mojang ships with this Minecraft (21 for 1.21.x, 25 for 26.x), as players would have it.
+          JAVA_HOME_FOR_MC="$(printenv "JAVA_HOME_${JAVA}_X64")"
+          [ -x "$JAVA_HOME_FOR_MC/bin/java" ] || { echo "Java $JAVA isn't installed"; exit 1; }
           echo "eula=true" > eula.txt
           printf 'online-mode=false\n' > server.properties
           # The server reads its console from this pipe, so the test can type commands into it.
           mkfifo console
-          (timeout -k 30 900 java -Xmx2G -jar server.jar nogui < console > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
+          (timeout -k 30 900 "$JAVA_HOME_FOR_MC/bin/java" -Xmx2G -jar server.jar nogui < console > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
           exec 3> console
           for i in $(seq 1 400); do
             grep -qE 'Done \([0-9.]+s\)|BOOT-TEST EXIT' server.log && break

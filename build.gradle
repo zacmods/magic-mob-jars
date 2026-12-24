@@ -1,35 +1,51 @@
-// The Fabric version of Magic Mob Jars. It builds one jar per Minecraft drop (26.1, 26.2, 26.3, 26.4).
+// The Fabric version of Magic Mob Jars. It builds one jar per Minecraft drop (1.21.6, 1.21.9, 1.21.11, 26.1, 26.2,
+// 26.3, 26.4).
 //
 // Build the jar for one Minecraft version:  ./gradlew build -Pmc=26.2   (the jar lands in build/libs)
 // Start a game to try it:                    ./gradlew runClient -Pmc=26.2
 // Without -Pmc it builds for the version set in gradle.properties.
 //
 // The Forge and NeoForge versions (forge/ and neoforge/) use this project's code and data too.
-// src/before26_3 replaces files whose Minecraft format changed in 26.3; all three versions use it for 26.1 and 26.2.
+// Older Minecraft versions swap in files from the src/before<version> folders and put back names that changed;
+// gradle/older-versions.gradle explains how. All three versions share it.
 
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// 26.1 and newer aren't obfuscated, so they use plain Loom. 1.21.11 and older are, and need Loom's remapping
+	// version, which translates Mojang's names (used in the code) to the ones the game uses. The right one is
+	// applied below, once the Minecraft version is known.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
+
+apply from: 'gradle/older-versions.gradle'
 
 // Every Minecraft version this can be built for, and the newest Fabric API for it.
 def targets = [
-	'26.1'  : [fabricApi: '0.145.1+26.1',   drop: '26.1'],
-	'26.1.1': [fabricApi: '0.145.4+26.1.1', drop: '26.1'],
-	'26.1.2': [fabricApi: '0.155.5+26.1.2', drop: '26.1'],
-	'26.2'  : [fabricApi: '0.161.2+26.2',   drop: '26.2'],
-	'26.3'  : [fabricApi: '0.170.0+26.3',   drop: '26.3'],
-	'26.4'  : [fabricApi: '0.169.4+26.4',   drop: '26.4'],
-	'26.4.1': [fabricApi: '0.170.1+26.4.1', drop: '26.4'],
+	'1.21.6' : [fabricApi: '0.128.2+1.21.6',  drop: '1.21.6'],
+	'1.21.7' : [fabricApi: '0.129.0+1.21.7',  drop: '1.21.6'],
+	'1.21.8' : [fabricApi: '0.136.1+1.21.8',  drop: '1.21.6'],
+	'1.21.9' : [fabricApi: '0.134.1+1.21.9',  drop: '1.21.9'],
+	'1.21.10': [fabricApi: '0.138.4+1.21.10', drop: '1.21.9'],
+	'1.21.11': [fabricApi: '0.141.7+1.21.11', drop: '1.21.11'],
+	'26.1'   : [fabricApi: '0.145.1+26.1',    drop: '26.1'],
+	'26.1.1' : [fabricApi: '0.145.4+26.1.1',  drop: '26.1'],
+	'26.1.2' : [fabricApi: '0.155.5+26.1.2',  drop: '26.1'],
+	'26.2'   : [fabricApi: '0.161.2+26.2',    drop: '26.2'],
+	'26.3'   : [fabricApi: '0.170.0+26.3',    drop: '26.3'],
+	'26.4'   : [fabricApi: '0.169.4+26.4',    drop: '26.4'],
+	'26.4.1' : [fabricApi: '0.170.1+26.4.1',  drop: '26.4'],
 ]
 
-// What each drop's jar says it works with (every Minecraft version in the drop), and the Minecraft version
-// the published jar for the drop is built against. before26_3 swaps in src/before26_3 for code and data
-// that changed in Minecraft 26.3. before26_2 picks the client game test helper for Fabric API before 26.2.
+// What each drop's jar says it works with (every Minecraft version in the drop), the Minecraft version the published
+// jar for the drop is built against, and the Java it needs (the one Mojang ships with that Minecraft).
 def drops = [
-	'26.1': [minecraft: '~26.1', release: '26.1.2', before26_3: true,  before26_2: true],
-	'26.2': [minecraft: '~26.2', release: '26.2',   before26_3: true,  before26_2: false],
-	'26.3': [minecraft: '~26.3', release: '26.3',   before26_3: false, before26_2: false],
-	'26.4': [minecraft: '~26.4', release: '26.4',   before26_3: false, before26_2: false],
+	'1.21.6' : [minecraft: '>=1.21.6 <1.21.9',  release: '1.21.8',  java: 21],
+	'1.21.9' : [minecraft: '>=1.21.9 <1.21.11', release: '1.21.10', java: 21],
+	'1.21.11': [minecraft: '~1.21.11',          release: '1.21.11', java: 21],
+	'26.1'   : [minecraft: '~26.1',             release: '26.1.2',  java: 25],
+	'26.2'   : [minecraft: '~26.2',             release: '26.2',    java: 25],
+	'26.3'   : [minecraft: '~26.3',             release: '26.3',    java: 25],
+	'26.4'   : [minecraft: '~26.4',             release: '26.4',    java: 25],
 ]
 
 def mc = providers.gradleProperty('mc').get()
@@ -38,30 +54,22 @@ if (target == null) {
 	throw new GradleException("Can't build for Minecraft ${mc}. Pick one of: ${targets.keySet().join(', ')}")
 }
 def drop = drops[target.drop]
+def obfuscated = isMinecraftBefore(mc, '26.1')
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
 version = "${mod_version}+${target.drop}"
 
-// For 26.1 and 26.2, the files in src/before26_3 take the place of the newer ones in src/main. Gradle can't leave
-// out a file from one folder but not another, so src/main is copied without them first. Edit the originals in
-// src/main, not the copies in build/.
-if (drop.before26_3) {
-	def mainJavaBefore26_3 = tasks.register('mainJavaBefore26_3', Sync) {
-		from('src/main/java') {
-			exclude 'com/zacmods/mobjars/Dropping.java'
+// For older versions, the files in src/before<version> take the place of the newer ones in src/main, and old names
+// are put back. That happens in a copy of src/main, made in build/. Edit the originals in src/main, not the copies.
+['java', 'resources'].each { sub ->
+	if (needsOlderSources(mc, file('src'), sub)) {
+		def copy = tasks.register("main${sub.capitalize()}ForOlderMinecraft", Sync) {
+			olderSources(it, mc, sub, [[main: file('src/main'), olderIn: file('src')]])
+			into layout.buildDirectory.dir("older/main/${sub}")
 		}
-		into layout.buildDirectory.dir('before26_3/java')
-	}
 
-	def mainResourcesBefore26_3 = tasks.register('mainResourcesBefore26_3', Sync) {
-		from('src/main/resources') {
-			exclude 'data/zacs_mob_jars/advancement/recipes/**'
-		}
-		into layout.buildDirectory.dir('before26_3/resources')
-	}
-
-	sourceSets.main {
-		java.srcDirs = [mainJavaBefore26_3, 'src/before26_3/java']
-		resources.srcDirs = [mainResourcesBefore26_3, 'src/before26_3/resources']
+		sourceSets.main[sub].srcDirs = [copy]
 	}
 }
 
@@ -88,21 +96,40 @@ fabricApi {
 	}
 }
 
-// The one client game test call that Fabric API changed in 26.2 has a copy for each side of that change.
-def clientTestHelper = drop.before26_2 ? 'src/gametest/before26_2/java' : 'src/gametest/since26_2/java'
-sourceSets.matching { it.name == 'gametest' }.configureEach {
-	java.srcDir(clientTestHelper)
+// The game tests have their own src/gametest/before<version> folders, for calls that changed in Minecraft or Fabric API.
+if (needsOlderSources(mc, file('src/gametest'), 'java')) {
+	def gametestJava = tasks.register('gametestJavaForOlderMinecraft', Sync) {
+		olderSources(it, mc, 'java', [[main: file('src/gametest'), olderIn: file('src/gametest')]])
+		into layout.buildDirectory.dir('older/gametest/java')
+	}
+
+	sourceSets.matching { it.name == 'gametest' }.configureEach {
+		java.srcDirs = [gametestJava]
+	}
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${mc}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+	}
+
+	// The @Nullable the code uses. Minecraft brings it along from 1.21.11 on; before that it's only needed to compile.
+	if (isMinecraftBefore(mc, '1.21.11')) {
+		compileOnly 'org.jspecify:jspecify:1.0.0'
+	}
 }
 
 def templateValues = [
 	version: project.version.toString(),
 	minecraft: drop.minecraft,
+	java: drop.java.toString(),
 ]
 
 processResources {
@@ -113,14 +140,15 @@ processResources {
 	}
 }
 
+def javaVersion = drop.java
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaVersion
 }
 
 java {
 	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
 }
 
 jar {
@@ -133,7 +161,7 @@ jar {
 }
 
 // Used by the build workflow: the Fabric API and Loader to put on the test server, the drop this version
-// belongs to, and which Minecraft version the published jar for that drop is built against.
+// belongs to, which Minecraft version the published jar for that drop is built against, and its Java.
 def fabricApiVersion = target.fabricApi
 def loaderVersion = project.loader_version
 def dropName = target.drop
@@ -144,6 +172,7 @@ tasks.register('printTarget') {
 		println "loader=${loaderVersion}"
 		println "drop=${dropName}"
 		println "release=${releaseVersion}"
+		println "java=${javaVersion}"
 	}
 }
 
