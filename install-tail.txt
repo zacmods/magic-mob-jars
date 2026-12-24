@@ -1,0 +1,40 @@
+  net/minecraft/world/waypoints/TrackedWaypoint$ChunkWaypoint.class
+  net/minecraft/world/waypoints/TrackedWaypoint$EmptyWaypoint.class
+  net/minecraft/world/waypoints/TrackedWaypoint$PitchDirection.class
+  net/minecraft/world/waypoints/TrackedWaypoint$Projector.class
+  net/minecraft/world/waypoints/TrackedWaypoint$Type.class
+  net/minecraft/world/waypoints/TrackedWaypoint$Vec3iWaypoint.class
+  net/minecraft/world/waypoints/TrackedWaypoint.class
+  net/minecraft/world/waypoints/TrackedWaypointManager.class
+  net/minecraft/world/waypoints/Waypoint$Icon.class
+  net/minecraft/world/waypoints/Waypoint.class
+  net/minecraft/world/waypoints/WaypointManager.class
+  net/minecraft/world/waypoints/WaypointStyleAsset.class
+  net/minecraft/world/waypoints/WaypointStyleAssets.class
+  net/minecraft/world/waypoints/WaypointTransmitter$BlockConnection.class
+  net/minecraft/world/waypoints/WaypointTransmitter$ChunkConnection.class
+  net/minecraft/world/waypoints/WaypointTransmitter$Connection.class
+  net/minecraft/world/waypoints/WaypointTransmitter$EntityAzimuthConnection.class
+  net/minecraft/world/waypoints/WaypointTransmitter$EntityBlockConnection.class
+  net/minecraft/world/waypoints/WaypointTransmitter$EntityChunkConnection.class
+  net/minecraft/world/waypoints/WaypointTransmitter.class
+===============================================================================
+Processor: net.neoforged.installertools:binarypatcher
+  MainClass: net.neoforged.binarypatcher.ConsoleTool
+  Classpath:
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/binarypatcher/3.0.5/binarypatcher-3.0.5-fatjar.jar
+    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/installertools/binarypatcher/3.0.5/binarypatcher-3.0.5-fatjar.jar
+  Args: --clean, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.7-20250711.194848/server-1.21.7-20250711.194848-srg.jar, --output, /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/21.7.25-beta/neoforge-21.7.25-beta-server.jar, --apply, /tmp/neoforge_installer16633041449216227332/data/server.lzma
+Applying: 
+  Clean:     /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/minecraft/server/1.21.7-20250711.194848/server-1.21.7-20250711.194848-srg.jar
+  Output:    /home/runner/work/magic-mob-jars/magic-mob-jars/server/./libraries/net/neoforged/neoforge/21.7.25-beta/neoforge-21.7.25-beta-server.jar
+  KeepData:  false
+  Unpatched: false
+  Pack200:   false
+  Legacy:    false
+Loading patches file: /tmp/neoforge_installer16633041449216227332/data/server.lzma
+Processor: net.neoforged.installertools:binarypatcher: Loading patch files
+Processor: net.neoforged.installertools:binarypatcher: Patching input
+Processor: net.neoforged.installertools:binarypatcher: Adding new files
+The server installed successfully
+You can delete this installer file now if you wish
